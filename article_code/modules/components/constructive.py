@@ -406,4 +406,14 @@ def init_Solution_Centrality_lcr(graph: GrafoListaAdj, nodes_centrality:dict,
         queue = stack
         ql = r
 
+        if ql == 0 and l < n:
+            # grafo desconexo: o nível ficou vazio antes de rotular todos os vértices.
+            # Continua a busca a partir de um vértice ainda não visitado (como o ramo parent_order);
+            # a escolha é determinística e não consome o gerador aleatório, então grafos conexos
+            # produzem exatamente as mesmas rotulações de antes.
+            k = next(v for v in V if not mark[v])
+            mark[k] = True
+            queue = [k]
+            ql = 1
+
     return f
