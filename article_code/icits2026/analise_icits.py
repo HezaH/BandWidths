@@ -7,7 +7,8 @@ da recompensa, comparações pareadas dos bandits (E3) e da recompensa reescalad
 ordem do pai (E1) frente ao RCM.
 
 Uso (a partir de article_code):
-    python icits2026/analise_icits.py --results C:/icits_local/results --parent C:/icits_local/results_sbpo_parent
+    python icits2026/analise_icits.py                       # icits2026/results e icits2026/results_sbpo_parent
+    python icits2026/analise_icits.py --results <pasta> --parent <pasta>
 """
 import os
 import argparse

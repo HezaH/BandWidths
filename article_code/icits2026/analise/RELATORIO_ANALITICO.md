@@ -53,9 +53,9 @@ a ordem do pai.
 | Estatística | Wilcoxon pareado bilateral (aproximação normal, zeros removidos, sem correção de continuidade), Holm, Friedman, mais bootstrap pareado (2.000 reamostragens das sementes) e TOST pareado |
 | Plataforma | Máquina local Windows, 12 núcleos lógicos (o artigo usou VMs Ubuntu do GitHub com 4 vCPUs) |
 
-Os resultados brutos estão em `C:\icits_local\results` (construção do artigo) e
-`C:\icits_local\results_sbpo_parent` (E1). Cada pasta tem `runs.csv`, `decisions.csv`, `report_icits.html` e
-`tables/`. As tabelas e figuras deste relatório estão em `icits2026/analise/` e são geradas por
+Os resultados brutos estão em `icits2026/results` (construção do artigo) e
+`icits2026/results_sbpo_parent` (E1). Cada pasta tem `runs.csv`, `decisions.csv`, `report_icits.html` e
+`tables/` (os `decisions.csv`, ~130 MB cada, ficam fora do git). As tabelas e figuras deste relatório estão em `icits2026/analise/` e são geradas por
 `icits2026/analise_icits.py` (comando no Apêndice A).
 
 > **Sobre o Holm.** O artigo ajusta, em cada instância, os dois p-valores (DQN–Random e DQN–SBS). A tabela 4
@@ -492,11 +492,11 @@ A partir de `article_code`:
 
 ```bash
 # relatórios padrão (já gerados pelo pipeline em cada pasta de resultados)
-C:/Python311/python icits2026/report_icits.py --results-dir C:/icits_local/results
-C:/Python311/python icits2026/report_icits.py --results-dir C:/icits_local/results_sbpo_parent
+C:/Python311/python icits2026/report_icits.py --results-dir icits2026/results
+C:/Python311/python icits2026/report_icits.py --results-dir icits2026/results_sbpo_parent
 
-# análises complementares e figuras deste relatório
-C:/Python311/python icits2026/analise_icits.py --results C:/icits_local/results --parent C:/icits_local/results_sbpo_parent
+# análises complementares e figuras deste relatório (lê icits2026/results e icits2026/results_sbpo_parent)
+C:/Python311/python icits2026/analise_icits.py
 ```
 
 ## Apêndice B: arquivos em `icits2026/analise/`
