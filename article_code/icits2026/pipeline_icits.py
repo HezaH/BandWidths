@@ -11,6 +11,7 @@
 #   python icits2026/pipeline_icits.py                     -> roda todas as etapas habilitadas + relatorios
 #   python icits2026/pipeline_icits.py --only e2_recompensa e3_bandits
 #   python icits2026/pipeline_icits.py --from e1_ordem_do_pai
+#   python icits2026/pipeline_icits.py --workers 8          -> fixa 8 processos em todas as etapas
 #   python icits2026/pipeline_icits.py --config outro_pipeline.json --dataset survey
 
 if __name__ == "__main__":
@@ -42,10 +43,12 @@ def load_config(path):
         return json.load(f)
 
 
-def stage_settings(stage, defaults, dataset):
-    """Junta os padrões do pipeline com os argumentos da etapa."""
+def stage_settings(stage, defaults, dataset, workers=None):
+    """Junta os padrões do pipeline com os argumentos da etapa (`workers`, se dado, vale para todas)."""
     s = {**defaults, **stage.get("args", {})}
     s["dataset"] = dataset
+    if workers is not None:
+        s["workers"] = workers
     s.setdefault("construction", "paper")
     s.setdefault("experiment", "all")
     s.setdefault("reward", ["paper"])
@@ -133,10 +136,15 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="só mostra etapas, pendências e tempo estimado")
     parser.add_argument("--no-reports", action="store_true", help="não gera os relatórios no fim")
     parser.add_argument("--continue-on-error", action="store_true", help="segue para a próxima etapa se uma falhar")
+    parser.add_argument("--workers", default=None,
+                        help="processos de todas as etapas: um número fixa a quantidade, 'auto' mede os núcleos "
+                             "livres (padrão: o valor do JSON)")
     args = parser.parse_args()
 
     config = load_config(args.config)
     defaults = config.get("defaults", {})
+    if args.workers is not None:
+        defaults["workers"] = args.workers
     dataset_opt = args.dataset or defaults.get("dataset")
     dataset = mi.DATASET_KEY[dataset_opt] if dataset_opt else mi.ask_dataset()
 
@@ -164,7 +172,7 @@ def main():
     # ------------------------------------------------------------
     rows = []
     for st in stages:
-        s = stage_settings(st, defaults, dataset)
+        s = stage_settings(st, defaults, dataset, args.workers)
         planned, pending = stage_pending(s)
         hours, partial = estimate_hours(pending, times, workers_now)
         rows.append({"etapa": st["name"], "construção": s["construction"], "experimento": s["experiment"],
@@ -185,7 +193,7 @@ def main():
     # ------------------------------------------------------------
     summary, touched = [], []
     for st in stages:
-        s = stage_settings(st, defaults, dataset)
+        s = stage_settings(st, defaults, dataset, args.workers)
         _, pending = stage_pending(s)
         results_dir = stage_results_dir(s)
         if results_dir not in touched:

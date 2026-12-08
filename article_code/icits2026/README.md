@@ -99,6 +99,7 @@ python icits2026/pipeline_icits.py                    # roda tudo (pergunta a ba
 python icits2026/pipeline_icits.py --only e2_recompensa e3_bandits
 python icits2026/pipeline_icits.py --from e1_ordem_do_pai
 python icits2026/pipeline_icits.py --dataset survey   # todas as etapas na base survey
+python icits2026/pipeline_icits.py --workers 8        # fixa 8 processos em todas as etapas (em vez de auto)
 ```
 
 - **Retomada:** cada etapa pula as execuções já gravadas. Se o pipeline for interrompido, o mesmo comando
