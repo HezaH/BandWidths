@@ -1,0 +1,290 @@
+\chapter{Metodologia}
+\label{ch:metodo}
+
+Este capítulo descreve como as questões de pesquisa foram investigadas. A Seção~\ref{sec:3} apresenta o desenho da pesquisa, organizado em cinco estudos encadeados. As Seções~\ref{sec:3.1} a~\ref{sec:met-referencias} descrevem os componentes do método: a arquitetura, a heurística construtiva, os seletores e as referências externas. As Seções~\ref{sec:met-instancias} a~\ref{sec:met-ambiente} tratam do desenho experimental: instâncias, protocolos, métricas, testes estatísticos e ambiente computacional.
+
+\section{Desenho da pesquisa}
+\label{sec:3}
+
+A pesquisa seguiu um desenho iterativo, em que cada estudo responde a uma pergunta e a resposta define a pergunta do estudo seguinte. Essa forma de trabalho é adequada a um problema em que o primeiro objetivo é entender de onde vêm os resultados de um método existente, e não apenas medi-los \citep{hooker1995}. A Tabela~\ref{tab:estudos} resume os cinco estudos.
+
+\begin{description}
+	\item[Estudo I: reprodução e auditoria.] Reimplementa o Q-MCH, reproduz as 26 instâncias do artigo original e o compara com o RCM e com uma ordem aleatória, na mesma métrica, em 104 instâncias (QP1; lacunas G1 e G5).
+	\item[Estudo II: espaços de ação e busca local.] Varia o que o agente escolhe (centralidade, parâmetro $\alpha$ da LCR ou regra do vértice inicial) e acrescenta ou não a busca local do VNS-band (QP3; G4).
+	\item[Estudo III: oráculo.] Executa, com as mesmas sementes, cada centralidade fixa, a escolha aleatória e o DQN, para medir quanto um seletor perfeito poderia ganhar (H1 e H2; G2 e G3).
+	\item[Estudo IV: avaliação com orçamento pareado.] Avalia um DQN aprimorado, com sete centralidades, contra escolha aleatória, centralidades fixas, SBS e VBS, com 30 sementes, e faz uma ablação fatorial do seletor e do vértice inicial. É a base do manuscrito elaborado para o ICITS (QP2 e QP3; G2 a G4).
+	\item[Estudo V: extensões e mecanismo.] Testa as três extensões propostas ao fim do Estudo IV (E1, regra do pai; E2, recompensa reescalada; E3, \textit{bandits}) e analisa os dados de cada decisão para explicar o comportamento do DQN (H3 e H4; QP4; G4).
+\end{description}
+
+\begin{table}[htbp]
+\centering
+\caption{Resumo dos estudos experimentais. Orçamento em construções por execução; ``pai'' e ``nível'' são as duas variantes da construção (Seção~\ref{sec:7}).}
+\label{tab:estudos}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}L{1.1cm} L{2.4cm} L{1.2cm} L{3.3cm} L{1.6cm} L{1.0cm} X@{}}
+\toprule
+Estudo & Instâncias & Constru\-ção & Seletores e condições & Orçamento & Semen\-tes & Referências \\
+\midrule
+I & 104 (82 da base \textit{newdata} e 22 do survey) & pai & DQN sobre 5 centralidades & $30\times15=450$ & 1 & valores do artigo, RCM (SciPy), ordem aleatória, limite inferior \\
+II & 82 (\textit{newdata}) & pai & DQN sobre centralidade, $\alpha$ ou início; com e sem busca local & 450 & 1 & RCM (SciPy) \\
+III & 82 (\textit{newdata}) & pai & DQN, aleatória e 5 centralidades fixas & 450 & 3 & melhor fixa (honesta e retrospectiva) \\
+IV & 13 (HB) & nível & DQN, aleatória, 7 fixas, SBS, VBS; ablação com início PP & $360\times15=5.400$ & 30 & RCM (NetworkX) \\
+V & 13 (HB) & nível e pai & os do Estudo IV, UCB1, AP e recompensa E2 & 5.400 & 30 & RCM (NetworkX) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Duas diferenças entre os estudos precisam ser explicitadas, porque afetam a comparação entre eles. Os Estudos I a III usaram a variante ``pai'' da construção, introduzida na reimplementação, enquanto o Estudo IV usou a variante ``nível'', que reproduz o algoritmo construtivo publicado, para avaliar a seleção na formulação original; o Estudo V repetiu todo o protocolo do Estudo IV com as duas variantes. E o RCM de referência foi o do SciPy nos Estudos I a III e o do NetworkX nos Estudos IV e V; as duas implementações divergem em algumas instâncias (Seção~\ref{sec:met-referencias}).
+
+\section{Arquitetura do sistema}
+\label{sec:3.1}
+
+O sistema tem três camadas. A camada do agente seleciona, a cada decisão, a ação a executar, com base no estado do ambiente; nos experimentos, essa camada é ocupada pelo DQN ou por um dos seletores de referência. A camada do ambiente executa as construções com a ação escolhida, avalia as soluções, mantém o incumbente e calcula o estado seguinte e a recompensa. A camada de representação do grafo lê a matriz, constrói o grafo, extrai a maior componente conexa e calcula e armazena as centralidades, uma única vez por instância. A Figura~\ref{fig:arquitetura} mostra o laço de decisão na configuração dos Estudos IV e V; nos Estudos I a III, o laço é o mesmo, com o estado, a recompensa e o treinamento descritos na Seção~\ref{sec:met-dqn13}.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{cDQN}{HTML}{2E6FBA}\definecolor{cRND}{HTML}{E08E2B}\definecolor{cSetup}{HTML}{EEF1F5}\definecolor{cLoop}{HTML}{EAF2FB}
+\begin{tikzpicture}[
+  font=\footnotesize, >=Latex,
+  blk/.style={draw=#1!70!black, fill=#1!12, rounded corners=1.5mm, thick, align=center, minimum height=8mm, text width=2.6cm, inner sep=1.2mm},
+  blk/.default=gray,
+  arr/.style={->, thick, draw=black!65}
+]
+\node[blk=gray] (A) {Matriz esparsa $A$};
+\node[blk=gray, right=6mm of A] (G) {Grafo $G$ do padrão de $A+A^{T}$ (maior componente)};
+\node[blk=gray, right=6mm of G, text width=3.6cm] (C) {Mapas de centralidade\\ {\scriptsize Grau, Proximidade, Intermediação, Autovetor, Katz, PageRank, Harmônica}};
+\draw[arr] (A) -- (G);
+\draw[arr] (G) -- (C);
+\node[blk=cDQN, below=11mm of A] (S) {Estado $s_t$\\ {\scriptsize 12 variáveis normalizadas}};
+\node[blk=cDQN, right=6mm of S] (Q) {Seletor\\ {\scriptsize DQN $Q(s_t,a;\theta)$, $\epsilon$-guloso}};
+\node[blk=cRND, right=6mm of Q, text width=3.6cm] (K) {Centralidade $a_t$ guia 15 construções aleatorizadas por níveis};
+\node[blk=cRND, below=6mm of K, text width=3.6cm] (B) {Melhor banda $B_t$ e incumbente $B^{\star}_t$};
+\node[blk=cDQN, left=6mm of B] (R) {Recompensa $r_t$};
+\node[blk=cDQN, left=6mm of R] (U) {Memória de repetição, rede-alvo, atualização};
+\draw[arr] (S) -- (Q);
+\draw[arr] (Q) -- node[above]{$a_t$} (K);
+\draw[arr] (C) -- (K);
+\draw[arr] (K) -- (B);
+\draw[arr] (B) -- (R);
+\draw[arr] (R) -- (U);
+\draw[arr, dashed] (U) -- node[right, font=\scriptsize]{$s_{t+1}$} (S);
+\begin{scope}[on background layer]
+\node[fill=cSetup, rounded corners=2mm, inner sep=2.5mm, fit=(A)(G)(C), label={[font=\scriptsize\itshape, text=black!60]above:{calculado uma vez por instância}}] {};
+\node[fill=cLoop, rounded corners=2mm, inner sep=2.5mm, fit=(S)(K)(B)(U), label={[font=\scriptsize\itshape, text=black!60]below:{laço adaptativo, com 300 decisões de treino e 60 gulosas}}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Laço de seleção de centralidades na configuração dos Estudos IV e V. Adaptada do manuscrito elaborado para o ICITS.}
+\label{fig:arquitetura}
+\end{figure}
+
+Cada decisão segue as etapas da Tabela~\ref{tab:processo}. O orçamento de 15 construções por decisão vem da implementação original: o ambiente faz 5 chamadas à heurística, cada uma com 3 construções, e devolve a melhor banda da decisão.
+
+\begin{table}[htbp]\centering\small
+\caption{Etapas de uma decisão do ambiente.}\label{tab:processo}
+\begin{tabularx}{\linewidth}{cX}\toprule Etapa & Descrição\\\midrule
+1 & O seletor escolhe a ação $a_t$ (no DQN, pela política $\epsilon$-gulosa da Equação~\eqref{eq:3}).\\
+2 & O ambiente executa 5 chamadas da heurística construtiva com a ação escolhida.\\
+3 & Cada chamada gera 3 rotulações, num total de 15 por decisão.\\
+4 & A melhor banda da decisão, $B_t$, é comparada com o incumbente $B^{\star}_{t-1}$, que é atualizado se houver melhoria.\\
+5 & O ambiente devolve o novo estado e a recompensa ao seletor.\\
+6 & O seletor atualiza sua política (no DQN, um passo de gradiente; nos \textit{bandits}, as estimativas e as probabilidades).\\
+7 & A taxa de exploração é reduzida segundo o cronograma do seletor.\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{Heurística construtiva}
+\label{sec:7}
+
+A heurística de baixo nível é uma construção aleatorizada por níveis, guiada por uma centralidade $c$ (Algoritmo~\ref{alg:construcao}). Ela tem três componentes: a regra que escolhe o vértice inicial, a regra que ordena os vértices dentro dos níveis e a lista de candidatos restrita, que introduz a aleatoriedade.
+
+\paragraph{Lista de candidatos restrita.} Dado um conjunto $S$ de vértices a rotular e a fração $\alpha\in[0,1]$, a LCR, no espírito do GRASP \citep{feo1995}, separa os $\lfloor\alpha|S|\rfloor$ vértices de maior centralidade, embaralha esse subconjunto e o complemento separadamente e os concatena:
+\begin{equation}
+\mathrm{LCR}(S,c,\alpha)=\mathrm{embaralha}(R)\,\Vert\,\mathrm{embaralha}(S\setminus R),\qquad R=\operatorname{top}_{\lfloor\alpha|S|\rfloor}(S,c).
+\label{eq:19}
+\end{equation}
+A centralidade, portanto, não define uma ordem total: ela apenas decide quais vértices vêm primeiro, em ordem aleatória. Com $\alpha=0{,}3$, valor usado em todos os estudos salvo o Estudo II, 30\% dos candidatos formam a lista restrita. Uma consequência dessa implementação, identificada no Estudo II, é que $\alpha=0$ e $\alpha=1$ são equivalentes: nos dois casos, a ordem é inteiramente aleatória. A formulação anterior deste texto, que descrevia a LCR como uma pontuação $(1-\alpha)C(v)+\alpha\cdot\mathrm{rand}()$, não correspondia ao código e foi substituída pela Equação~\eqref{eq:19}.
+
+\paragraph{Ordem dentro dos níveis.} Na variante \textsc{nível}, que reproduz o algoritmo construtivo do Q-MCH, cada nível inteiro passa pela LCR e é rotulado nessa ordem. Na variante \textsc{pai}, os vértices são rotulados à medida que são descobertos: ao processar um vértice $u$, seus vizinhos ainda sem rótulo passam pela LCR e recebem os próximos rótulos, de modo que filhos de pais com rótulo menor recebem rótulos menores, como no Cuthill--McKee. A centralidade só ordena os filhos de um mesmo pai.
+
+\paragraph{Vértice inicial.} Quatro regras foram usadas: sorteio proporcional à centralidade (regra original do Q-MCH, usada por padrão), sorteio proporcional ao inverso da centralidade (favorece vértices periféricos), sorteio uniforme (como no VNS-band) e um vértice pseudoperiférico. Na última, um conjunto de vértices pseudoperiféricos é obtido aplicando o algoritmo de \citet{george1979} a partir de 16 vértices sorteados, uma vez por execução, e cada construção sorteia um vértice desse conjunto.
+
+\begin{algorithm}[htbp]
+\caption{Construção aleatorizada por níveis guiada pela centralidade $c$.}
+\label{alg:construcao}
+\begin{algorithmic}[1]
+\REQUIRE grafo conexo $G=(V,E)$, centralidade $c$, fração $\alpha$, regra de início, variante (\textsc{nível} ou \textsc{pai})
+\ENSURE rotulação $\pi:V\to\{1,\dots,|V|\}$
+\STATE $r\leftarrow$ vértice inicial segundo a regra de início; $\pi(r)\leftarrow 1$; $\ell\leftarrow 1$
+\IF{variante = \textsc{pai}}
+	\STATE $Q\leftarrow(r)$
+	\WHILE{$Q$ não está vazia}
+		\STATE retire o primeiro vértice $u$ de $Q$
+		\STATE $F\leftarrow$ vizinhos de $u$ ainda sem rótulo
+		\FORALL{$v$ na ordem de $\mathrm{LCR}(F,c,\alpha)$}
+			\STATE $\ell\leftarrow\ell+1$; $\pi(v)\leftarrow\ell$; acrescente $v$ ao fim de $Q$
+		\ENDFOR
+	\ENDWHILE
+\ELSE
+	\STATE $L\leftarrow\{r\}$
+	\WHILE{há vértices sem rótulo}
+		\STATE $L'\leftarrow$ vizinhos dos vértices de $L$ ainda não visitados
+		\FORALL{$v$ na ordem de $\mathrm{LCR}(L',c,\alpha)$}
+			\STATE $\ell\leftarrow\ell+1$; $\pi(v)\leftarrow\ell$
+		\ENDFOR
+		\STATE $L\leftarrow L'$
+	\ENDWHILE
+\ENDIF
+\RETURN $\pi$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Busca local.} No Estudo II, cada construção pode ser seguida pela busca local do VNS-band \citep{mladenovic2010}, baseada em \citet{lim2006}: para cada vértice crítico, extremo de uma aresta de comprimento $\beta$, tenta-se trocar seu rótulo com o de um vértice cujo rótulo esteja mais próximo do ponto médio dos rótulos dos vizinhos; a troca é aceita se nenhuma aresta passar de $\beta$ e o número de arestas críticas diminuir. A busca nunca piora a construção.
+
+\section{Seletores}
+\label{sec:4}
+
+\subsection{Agente DQN dos Estudos I a III}
+\label{sec:met-dqn13}
+
+O agente dos Estudos I a III reimplementa o Q-MCH com cinco centralidades (intermediação, proximidade aproximada por amostragem, grau, autovetor e PageRank). O estado tem quatro variáveis normalizadas: o passo, a lacuna da banda em relação ao limite inferior, a recompensa anterior e a melhor banda. A recompensa segue a estrutura do Q-MCH,
+\begin{equation}
+r_t=\begin{cases}+10, & \text{se } B_t\le B^{\star}_t \text{ e } B_t\le B_{t-1} \text{ (iguala ou melhora o incumbente)},\\ +5, & \text{se } B_t\le B_{t-1} \text{ (melhora a decisão anterior)},\\ -2, & \text{caso contrário},\end{cases}
+\label{eq:4}
+\end{equation}
+em que $B_{t-1}$ é a banda da decisão anterior. A rede tem duas camadas ocultas de 128 unidades ReLU, perda quadrática e otimizador Adam com taxa $10^{-3}$, $\gamma=0{,}9$, e é atualizada a cada transição, sem memória de repetição nem rede-alvo. A exploração decai de $\epsilon=1$ a $\epsilon_{\min}=0{,}01$ ao longo de 80\% dos 30 episódios. Um agente novo é criado para cada instância; não há treinamento por classe, ao contrário do artigo original.
+
+\subsection{Agente DQN dos Estudos IV e V}
+\label{sec:met-dqn45}
+
+O agente dos Estudos IV e V amplia o espaço de ações para sete centralidades e corrige limitações do agente anterior. O estado tem 12 variáveis,
+\begin{equation}
+s_t=\left[\tfrac{t}{T},\ \tfrac{B_t}{B_0},\ \tfrac{B^{\star}_t}{B_0},\ \tfrac{B_0-B^{\star}_t}{B_0},\ \tfrac{\tau_t}{T},\ \rho_{1,t},\dots,\rho_{7,t}\right],
+\label{eq:estado}
+\end{equation}
+em que $T=300$ é o horizonte de treino, $B_0$ a banda da ordenação original, $\tau_t$ o número de decisões desde a última melhoria estrita e $\rho_{i,t}$ a fração das escolhas da ação $i$ que melhoraram o incumbente. O estado elimina a escala da instância e, deliberadamente, não descreve a topologia do grafo. A recompensa é densa:
+\begin{equation}
+r_t=\begin{cases}(B^{\star}_{t-1}-B_t)/B_0, & B_t<B^{\star}_{t-1},\\ 0{,}01, & B_t=B^{\star}_{t-1},\\ -0{,}05\,\min\{(B_t-B^{\star}_{t-1})/B_0,\,1\}, & B_t>B^{\star}_{t-1}.\end{cases}
+\label{eq:recompensa45}
+\end{equation}
+Como a melhoria é dividida por $B_0$ e o empate recebe uma constante, uma melhoria só vale mais que um empate quando supera $0{,}01\,B_0$ unidades de banda, limiar que chega a 8,2 unidades nas matrizes BP e a 18,6 em \texttt{lshp1882}. A extensão E2 do Estudo V troca o prêmio do empate por $0{,}5/B_0$, de modo que qualquer melhoria estrita (de pelo menos uma unidade, $1/B_0$) valha o dobro de um empate. Os demais hiperparâmetros estão na Tabela~\ref{tab:hiperparametros}.
+
+\begin{table}[htbp]
+\centering
+\caption{Configuração dos dois agentes DQN.}
+\label{tab:hiperparametros}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Item & Estudos I a III & Estudos IV e V \\
+\midrule
+Ações & 5 centralidades & 7 centralidades \\
+Estado & 4 variáveis & 12 variáveis (Eq.~\ref{eq:estado}) \\
+Recompensa & $+10/+5/-2$ (Eq.~\ref{eq:4}) & densa (Eq.~\ref{eq:recompensa45}) \\
+Rede & $2\times128$ ReLU & $2\times128$ ReLU \\
+Perda e otimizador & quadrática, Adam ($10^{-3}$) & \textit{Smooth L1}, Adam ($10^{-3}$), gradiente limitado a 1,0 \\
+Fator de desconto $\gamma$ & 0,9 & 0,9 \\
+Memória de repetição & não & 10.000 transições, minilotes de 64 \\
+Rede-alvo & não & sincronizada a cada 25 atualizações \\
+Exploração & $\epsilon$: 1 $\to$ 0,01 em 80\% dos episódios & $\epsilon$ exponencial: 1 $\to$ 0,01 em $T=300$ \\
+Decisões por execução & 30 & 300 de treino e 60 gulosas \\
+Construções por execução & 450 & 5.400 \\
+Atualizações de gradiente & 30 & 237 (9 sincronizações) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Seletores de referência}
+\label{sec:met-baselines}
+
+Cada seletor de referência isola um fator. A \emph{escolha aleatória} sorteia uniformemente uma ação a cada decisão e mede o efeito da diversificação sem aprendizado. Cada \emph{centralidade fixa} usa a mesma ação em todas as decisões. O \emph{VBS} é, em cada instância, a centralidade fixa de menor banda média, um oráculo estático; o \emph{SBS} é a centralidade fixa de melhor posto médio no conjunto de instâncias, critério do Estudo IV, que resultou em Katz. No Estudo III, a \emph{melhor fixa honesta} é escolhida por validação deixando uma semente de fora: a centralidade é escolhida com as demais sementes e avaliada na semente excluída. Todos os seletores usam o mesmo orçamento e as mesmas sementes que o DQN.
+
+Na extensão E3, dois \textit{bandits} recebem a mesma recompensa de entrada do DQN e a mesma divisão entre 300 decisões de treino e 60 gulosas: o UCB1 \citep{auer2002}, com $c=1$, e o \textit{adaptive pursuit} \citep{thierens2005}, com $\alpha_{\mathrm{ap}}=\beta_{\mathrm{ap}}=0{,}8$ e $p_{\min}=0{,}1/7$. Na implementação, a recompensa é normalizada para $[0,1]$ pelo mínimo e pelo máximo já observados, e a primeira observação vale 0,5. Essa transformação não é aplicada ao DQN, e a diferença é discutida como ameaça à validade no Capítulo~\ref{ch:resultados}.
+
+\section{Referências externas e limites inferiores}
+\label{sec:met-referencias}
+
+O RCM com vértice inicial de George--Liu é a referência de baixo custo em todos os estudos, recalculado sobre exatamente o mesmo grafo usado pelo método. Nos Estudos I a III, usou-se a implementação do SciPy \citep{virtanen2020}; nos Estudos IV e V, a do NetworkX \citep{hagberg2008}, versão 3.6.1, com a qual os valores do RCM coincidem com os do manuscrito. As duas implementações escolhem o vértice inicial de formas diferentes e divergem em algumas instâncias: em \texttt{lshp1270}, por exemplo, o SciPy dá $\beta=65$ e o NetworkX, $\beta=38$ (Tabela~\ref{tab:instancias-hb}). No Estudo I, usou-se também a \emph{ordem aleatória}, que é a construção do VNS-band sem centralidade, repetida com o mesmo orçamento de 450 construções. O limite inferior é o maior dos três limites da Seção~\ref{sec:fund-limites}; o limite do diâmetro só foi calculado para $n\le5.000$, por custo.
+
+\section{Instâncias}
+\label{sec:met-instancias}
+
+Todas as matrizes vêm da coleção SuiteSparse \citep{davis2011}, que incorpora a coleção Harwell--Boeing \citep{duff1989}. Cada matriz é convertida num grafo simples não direcionado a partir do padrão de $A+A^{T}$, sem laços, e reduzida à maior componente conexa, reetiquetada de $1$ a $n$. Três conjuntos foram usados.
+
+\paragraph{Núcleo HB (Estudos IV e V).} Treze matrizes de quatro famílias: quatro de engenharia estrutural (\texttt{bcsstk}), seis malhas em L (\texttt{lshp}), duas bases simplex da família BP e uma da família SHL (Tabela~\ref{tab:instancias-hb}). Duas matrizes do conjunto do Q-MCH foram excluídas por não trazerem informação independente: \texttt{bcsstk02}, que é o grafo completo $K_{66}$, com $\beta=65$ em qualquer rotulação, e \texttt{bcsstk07}, cujo arquivo é idêntico ao de \texttt{bcsstk06}. Em \texttt{bcsstk04}, \texttt{bcsstk05} e \texttt{bcsstk06}, nenhuma construção supera a ordenação original, e todos os métodos devolvem $B_0$; as análises de seleção usam, por isso, as dez instâncias restantes, ditas discriminantes.
+
+\begin{table}[htbp]
+\centering
+\caption{Núcleo de 13 instâncias HB. $B_0$: banda da ordenação original; RCM pelas duas implementações usadas; LI: maior dos três limites inferiores.}
+\label{tab:instancias-hb}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Instância & $n$ & $m$ & $B_0$ & RCM (NetworkX) & RCM (SciPy) & LI \\
+\midrule
+\texttt{bcsstk01} & 48 & 176 & 35 & 26 & 27 & 12 \\
+\texttt{bcsstk04} & 132 & 1.758 & 47 & 54 & 54 & 27 \\
+\texttt{bcsstk05} & 153 & 1.135 & 28 & 24 & 24 & 13 \\
+\texttt{bcsstk06} & 420 & 3.720 & 47 & 50 & 50 & 27 \\
+\texttt{lshp265} & 265 & 744 & 256 & 18 & 18 & 11 \\
+\texttt{lshp406} & 406 & 1.155 & 394 & 22 & 22 & 14 \\
+\texttt{lshp1009} & 1.009 & 2.928 & 991 & 34 & 34 & 21 \\
+\texttt{lshp1270} & 1.270 & 3.699 & 1.250 & 38 & 65 & 24 \\
+\texttt{lshp1561} & 1.561 & 4.560 & 1.539 & 42 & 43 & 26 \\
+\texttt{lshp1882} & 1.882 & 5.511 & 1.858 & 46 & 46 & 29 \\
+\texttt{bp\_0} & 822 & 3.260 & 820 & 422 & 410 & 133 \\
+\texttt{bp\_200} & 822 & 3.788 & 820 & 506 & 470 & 141 \\
+\texttt{shl\_0} & 663 & 1.682 & 661 & 424 & 426 & 211 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Base \textit{newdata} (Estudos I a III).} Oitenta e duas matrizes de sete classes, que incluem as 26 instâncias do artigo do Q-MCH e matrizes HB usadas na literatura de metaheurísticas (Tabela~\ref{tab:newdata}).
+
+\begin{table}[htbp]
+\centering
+\caption{Composição da base \textit{newdata}.}
+\label{tab:newdata}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Classe & Instâncias & Vértices (mín.--máx.) \\
+\midrule
+outras (HB, usadas por \citealt{mladenovic2010}) & 40 & 35--992 \\
+\textit{optimization} (BP e SHL) & 10 & 663--822 \\
+\textit{thermal} (\texttt{lshp}) & 10 & 265--3.466 \\
+\textit{electromagnetics} & 7 & 62--8.192 \\
+\textit{structural} (\texttt{bcsstk}) & 6 & 48--420 \\
+\textit{cfd} (\texttt{lns}) & 6 & 123--3.929 \\
+\textit{cfd} & 3 & 886--2.003 \\
+\midrule
+Total & 82 & 35--8.192 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Benchmark do survey (Estudo I).} As 23 matrizes propostas por \citet{gonzaga2025}, de 2.427 a 534.388 vértices, incluindo grafos de vizinhança construídos a partir de bases de aprendizado de máquina (5), grafos do DIMACS10 (14), uma rede elétrica, um mapa de conhecimento, uma matriz indefinida e um problema de programação linear. Vinte e duas foram executadas no grafo completo; \texttt{vsp\_befref\_fxm\_2\_4\_air02} não estava disponível localmente.
+
+\section{Protocolos experimentais}
+\label{sec:met-protocolos}
+
+\paragraph{Estudo I.} Uma execução por instância (semente 0), com 30 episódios de 15 construções. Reporta-se a melhor banda da execução. Os valores do artigo foram transcritos das Tabelas 3 a 5 do Q-MCH e convertidos para $\beta$ quando necessário. Para testar a hipótese de mistura de métricas, verificou-se, instância por instância, se os valores publicados coincidem com $\beta$ ou com $2\beta+1$ do RCM e da ordenação original.
+
+\paragraph{Estudo II.} Três condições definem o que o agente escolhe: a centralidade (com $\alpha=0{,}3$ e início proporcional à centralidade), o valor de $\alpha\in\{0;\,0{,}1;\,0{,}3;\,0{,}5;\,1\}$ (com grau fixo) ou a regra de início (com grau e $\alpha=0{,}3$ fixos). Cada condição é executada com e sem busca local, num total de seis estratégias, com o mesmo orçamento de construções.
+
+\paragraph{Estudo III.} Sete políticas (DQN, escolha aleatória e cinco centralidades fixas) com as mesmas três sementes em cada instância, sem busca local. O ruído de uma instância é o desvio padrão da banda entre sementes com centralidade fixa, em porcentagem da banda da escolha aleatória.
+
+\paragraph{Estudo IV.} Trinta sementes pareadas por método e instância. A ablação fatorial $2\times2$ cruza o seletor (DQN ou aleatório) com a regra de início (proporcional à centralidade ou pseudoperiférica). Todos os métodos partem de $B_0$ como incumbente.
+
+\paragraph{Estudo V.} Repetição integral do protocolo do Estudo IV com a variante \textsc{pai} (E1), execução do DQN, do UCB1 e do AP com a recompensa E2 nas duas variantes, e execução dos \textit{bandits} (E3). No total, os Estudos IV e V somam 12.120 execuções. Além dos resultados finais, registrou-se cada decisão (ação, banda, incumbente, recompensa e estado), o que permitiu analisar o mecanismo do aprendizado.
+
+\section{Métricas e análise estatística}
+\label{sec:met-metricas}
+
+As métricas de qualidade são a melhor banda $B^{\star}$ de cada execução e, quando há várias sementes, sua média e desvio padrão. A comparação com o RCM usa a diferença relativa $(B^{\star}-\beta_{\mathrm{RCM}})/\beta_{\mathrm{RCM}}$, negativa quando o método é melhor, e contagens de vitórias, empates e derrotas (V/E/D). A avaliação de seletores usa o GapClosed (Equação~\eqref{eq:gapclosed}) e o excesso médio sobre o VBS (Equação~\eqref{eq:excesso}). No Estudo III, usa-se também o ganho potencial da melhor fixa honesta sobre a escolha aleatória e a fração da variância das bandas explicada pela centralidade, $\eta^2$, cujo valor esperado sem efeito real é $(k-1)/(N-1)\approx 29\%$ para $k=5$ centralidades e $N=15$ execuções. As análises de mecanismo usam a fração das decisões gulosas que escolhem a centralidade do VBS, a entropia das ações no treino, a fração da recompensa positiva gerada por cada decisão e a convergência do excesso sobre o VBS ao longo das decisões.
+
+As comparações pareadas usam o teste de postos sinalizados de \citet{wilcoxon1945}, bilateral. No Estudo I, os empates foram tratados pelo método de \citet{pratt1959}; nos Estudos IV e V, usou-se a aproximação normal com remoção das diferenças nulas, sem correção de continuidade, como no manuscrito. A correção de \citet{holm1979} é aplicada a cada família de testes: nos testes por instância do Estudo IV, como no manuscrito, às duas comparações do DQN em cada instância (contra a escolha aleatória e contra o SBS); nas demais análises dos Estudos IV e V, entre as dez instâncias discriminantes. A correção de Bonferroni é aplicada aos seis testes globais do Estudo I. O teste de \citet{friedman1937}, com correção de empates, compara os métodos sobre as instâncias. A equivalência entre DQN e escolha aleatória é testada pelo TOST pareado \citep{schuirmann1987}, com margem $\delta=\max\{1,\ 0{,}01\cdot\mathrm{VBS}\}$ unidades de banda, isto é, uma unidade ou 1\% da banda do VBS. Os intervalos de confiança do GapClosed vêm de 2.000 reamostragens \textit{bootstrap} pareadas das sementes \citep{efron1993}, e sua estabilidade é avaliada removendo uma instância de cada vez. O nível de significância é 0,05 em todos os testes.
+
+\section{Ambiente computacional e reprodutibilidade}
+\label{sec:met-ambiente}
+
+O código foi escrito em Python, com NetworkX para grafos e centralidades, SciPy para o RCM dos Estudos I a III e PyTorch \citep{paszke2019} para as redes neurais. Os experimentos do manuscrito (Estudo IV) foram executados em máquinas virtuais do GitHub com Ubuntu 24.04, 4 vCPUs e 16 GB de memória, com Python 3.11.17, PyTorch 2.14.1 (somente CPU), NetworkX 3.6.1, NumPy 2.4.6, SciPy 1.17.1 e Pandas 3.0.6. A reprodução integral do Estudo IV e as extensões do Estudo V foram executadas numa máquina Windows local com 12 núcleos lógicos. Como o processador das máquinas virtuais varia, os tempos servem apenas como estimativas pareadas. O código, os dados, as tabelas e os relatórios de todos os estudos estão no repositório do projeto \citep{hezah2026}; as sementes são determinísticas, e as rotulações em grafos conexos foram verificadas por \textit{hash} após a correção de um laço infinito da variante \textsc{nível} em grafos desconexos.

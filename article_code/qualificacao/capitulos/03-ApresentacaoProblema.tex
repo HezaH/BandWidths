@@ -1,0 +1,255 @@
+\chapter{Fundamentação Teórica e Formulação do Problema}
+\label{ch:ApresentacaoProblema}
+
+Este capítulo reúne os conceitos usados no restante do texto. As Seções~\ref{sec:2.1} a~\ref{sec:fund-niveis} tratam do problema de largura de banda: representação por grafos, definição, complexidade, limites inferiores e estruturas de níveis. As Seções~\ref{sec:fund-centralidades} e~\ref{sec:fund-descritores} apresentam as medidas de centralidade que guiam a construção e os descritores estruturais das instâncias. As Seções~\ref{sec:fund-ar} a~\ref{sec:fund-selecao} cobrem aprendizado por reforço, \textit{bandits} e seleção de algoritmos. A Seção~\ref{sec:fund-formulacao} formaliza o problema de pesquisa e as hipóteses.
+
+\section{Matrizes esparsas e grafos associados}
+\label{sec:2.1}
+
+Uma matriz esparsa é uma matriz com grande proporção de entradas nulas. Ela surge ao discretizar equações diferenciais parciais, ao representar grafos por matrizes de adjacência e ao construir grafos de similaridade a partir de dados. Para economizar memória e tempo, armazenam-se apenas as entradas não nulas e suas posições \citep{saad2003,duff2017}. A matriz abaixo, com cinco entradas não nulas, ilustra o caso:
+\begin{equation}
+A=\begin{bmatrix}10&0&0&0\\0&5&0&2\\0&0&0&0\\0&2&0&7\end{bmatrix}.
+\label{eq:matriz-exemplo}
+\end{equation}
+
+A uma matriz simétrica $A \in \mathbb{R}^{n\times n}$ associa-se o grafo não direcionado $G=(V,E)$ com $V=\{1,\dots,n\}$ e uma aresta $\{i,j\}$ para cada $a_{ij}\neq 0$ com $i\neq j$. Para matrizes não simétricas, usa-se o padrão de $A+A^{T}$. Entradas da diagonal não geram arestas. No exemplo, o grafo tem quatro vértices e uma única aresta, $\{2,4\}$; os vértices 1 e 3 ficam isolados. Uma permutação simétrica $PAP^{T}$ corresponde a uma nova rotulação dos vértices de $G$, e é nessa equivalência que se apoiam todas as heurísticas discutidas neste texto: reordenar a matriz é rotular o grafo.
+
+\section{Largura de banda}
+\label{sec:2.2}
+
+Seja $\pi: V\to\{1,\dots,n\}$ uma rotulação bijetora dos vértices. A largura de banda induzida por $\pi$ é
+\begin{equation}
+\beta(G,\pi)=\max_{\{u,v\}\in E}|\pi(u)-\pi(v)|,
+\label{eq:1}
+\end{equation}
+e o problema de minimização da largura de banda (MBMP) consiste em encontrar
+\begin{equation}
+\pi^{\star}\in\arg\min_{\pi}\beta(G,\pi), \qquad \beta(G)=\beta(G,\pi^{\star}).
+\label{eq:mbmp}
+\end{equation}
+Na matriz, $\beta$ é a maior distância de uma entrada não nula à diagonal: todos os não nulos ficam na faixa $|i-j|\le\beta$. No exemplo da Equação~\eqref{eq:matriz-exemplo}, a rotulação original tem $\beta=|4-2|=2$; trocar os rótulos dos vértices 3 e 4 aproxima as linhas 2 e 4 e reduz a banda para $\beta=1$, tornando a matriz tridiagonal.
+
+Este texto usa sempre a \emph{semibanda} $\beta$. Parte da literatura de matrizes reporta a banda total, $2\beta+1$, que conta também a diagonal e o lado oposto \citep{chinn1982}. As duas convenções diferem por um fator próximo de dois, e misturá-las é a origem da principal inconsistência encontrada na literatura analisada (Seção~\ref{sec:res-estudo1}). Duas propriedades são usadas adiante: inverter a rotulação ($\pi'(v)=n+1-\pi(v)$) não altera $\beta$, de modo que o espaço de busca efetivo tem $n!/2$ rotulações; e, se $G$ é desconexo, rotular as componentes em blocos consecutivos dá $\beta(G)=\max_k \beta(G_k)$, o que justifica trabalhar com a maior componente conexa.
+
+A largura de banda importa porque governa o custo de operações com matrizes. Em formato de banda, a matriz ocupa $O(n\beta)$ posições de memória; a fatoração de Cholesky de uma matriz em banda custa $O(n\beta^2)$ operações e não cria preenchimento fora da banda; e, em métodos iterativos, uma banda pequena melhora a localidade de acesso à memória e o custo de precondicionadores como o Cholesky incompleto \citep{george1981,benzi2002,gonzaga2018iccg}.
+
+\section{Complexidade computacional}
+\label{sec:2.3}
+
+A versão de decisão do problema (existe uma rotulação com $\beta(G,\pi)\le b$?) é NP-completa \citep{papadimitriou1976}, e continua NP-completa em árvores com grau máximo três \citep{garey1978,garey1979}. Não se conhece, portanto, algoritmo exato de tempo polinomial, e métodos exatos ficam restritos a instâncias pequenas. Para as matrizes de interesse prático, com milhares a milhões de vértices, o problema é tratado por heurísticas de baixo custo e metaheurísticas (Capítulo~\ref{ch:trabalhosRelacionados}). Como o ótimo é desconhecido na maioria das instâncias, a qualidade de uma solução é avaliada contra referências (RCM, outras heurísticas) e contra limites inferiores.
+
+\section{Limites inferiores}
+\label{sec:fund-limites}
+
+Três limites inferiores são usados para dimensionar a distância ao ótimo. Seja $\Delta$ o grau máximo de $G$, $n=|V|$, $m=|E|$ e $\operatorname{diam}(G)$ o diâmetro.
+
+\paragraph{Limite do grau.} Um vértice com $\Delta$ vizinhos precisa que os rótulos desses vizinhos ocupem $\Delta$ posições distintas, no máximo $\beta$ de cada lado do seu próprio rótulo. Logo, $\beta(G)\ge\lceil\Delta/2\rceil$. O limite é atingido colocando o vértice no centro da numeração, o que é relevante em grafos com vértices de grau muito alto.
+
+\paragraph{Limite do diâmetro.} Os vértices com rótulos $1$ e $n$ estão ligados por um caminho de no máximo $\operatorname{diam}(G)$ arestas, e cada aresta avança no máximo $\beta$ rótulos. Logo, $\beta(G)\ge\lceil(n-1)/\operatorname{diam}(G)\rceil$.
+
+\paragraph{Limite de contagem.} Com semibanda $\beta$, a matriz tem no máximo $n-k$ posições não nulas na $k$-ésima subdiagonal, de modo que $m\le\sum_{k=1}^{\beta}(n-k)=\beta n-\beta(\beta+1)/2$. Resolvendo a inequação de segundo grau $\beta^2-(2n-1)\beta+2m\le 0$ para $\beta$, obtém-se o limite usado por \citet{carneiro2024} a partir de \citet{lam1997}:
+\begin{equation}
+\beta(G)\;\ge\; n-\frac{1+\sqrt{(2n-1)^2-8m}}{2}.
+\label{eq:lb-lam}
+\end{equation}
+Para \texttt{bp\_0} ($n=822$, $m=3.260$), a Equação~\eqref{eq:lb-lam} dá $\beta\ge 4$, enquanto o limite do grau dá $\beta\ge 133$. Em grafos esparsos, o limite de contagem fica da ordem de $m/n$ e é pouco informativo; por isso, os estudos usam o maior dos três limites.
+
+\section{Estruturas de níveis e vértices pseudoperiféricos}
+\label{sec:fund-niveis}
+
+Dado um vértice $r$, a estrutura de níveis enraizada em $r$ particiona $V$ em $L_0=\{r\}, L_1,\dots,L_h$, em que $L_i$ contém os vértices a distância $i$ de $r$ e $h$ é a excentricidade de $r$. Toda aresta liga vértices do mesmo nível ou de níveis consecutivos. Se uma rotulação numera os níveis em blocos consecutivos ($L_0$, depois $L_1$, e assim por diante), uma aresta entre $L_i$ e $L_{i+1}$ liga dois rótulos do bloco $L_i\cup L_{i+1}$, e portanto
+\begin{equation}
+\beta(G,\pi)\le\max_{0\le i<h}\left(|L_i|+|L_{i+1}|\right)-1 .
+\label{eq:limite-niveis}
+\end{equation}
+A largura da estrutura, $w=\max_i|L_i|$, controla esse limite ($\beta\le 2w-1$). Estruturas com muitos níveis estreitos produzem bandas pequenas, e elas surgem quando a raiz tem excentricidade alta, isto é, quando é um vértice periférico. A Figura~\ref{fig:grade-niveis} ilustra o efeito numa grade $5\times 5$: partindo do centro, os níveis têm larguras 1, 4, 8, 8 e 4, e o limite da Equação~\eqref{eq:limite-niveis} vale 15; partindo de um canto, há nove níveis de largura máxima 5, e o limite vale 8.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{lv0}{HTML}{1F4E8C}\definecolor{lv1}{HTML}{2E6FBA}\definecolor{lv2}{HTML}{4F8BC9}\definecolor{lv3}{HTML}{7AA6D3}\definecolor{lv4}{HTML}{A99F8E}\definecolor{lv5}{HTML}{D9A35E}\definecolor{lv6}{HTML}{E08E2B}\definecolor{lv7}{HTML}{C9731A}\definecolor{lv8}{HTML}{A85A12}
+\begin{tikzpicture}[font=\small]
+\begin{scope}
+  \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+    \ifnum\i<4 \draw[black!35] (0.8*\i,0.8*\j) -- (0.8*\i+0.8,0.8*\j); \fi
+    \ifnum\j<4 \draw[black!35] (0.8*\i,0.8*\j) -- (0.8*\i,0.8*\j+0.8); \fi }}
+  \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+    \pgfmathtruncatemacro{\lvl}{abs(\i-2)+abs(\j-2)}
+    \node[circle, fill=lv\lvl, draw=white, minimum size=5.5mm, inner sep=0pt, text=white] at (0.8*\i,0.8*\j) {\scriptsize\lvl}; }}
+  \draw[very thick, black] (1.6,1.6) circle (3.8mm);
+  \node[align=center, font=\footnotesize] at (1.6,-0.9) {início central\\ larguras 1, 4, 8, 8, 4\\ limite $8+8-1=15$};
+\end{scope}
+\begin{scope}[xshift=6cm]
+  \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+    \ifnum\i<4 \draw[black!35] (0.8*\i,0.8*\j) -- (0.8*\i+0.8,0.8*\j); \fi
+    \ifnum\j<4 \draw[black!35] (0.8*\i,0.8*\j) -- (0.8*\i,0.8*\j+0.8); \fi }}
+  \foreach \i in {0,...,4}{\foreach \j in {0,...,4}{
+    \pgfmathtruncatemacro{\lvl}{\i+\j}
+    \node[circle, fill=lv\lvl, draw=white, minimum size=5.5mm, inner sep=0pt, text=white] at (0.8*\i,0.8*\j) {\scriptsize\lvl}; }}
+  \draw[very thick, black] (0,0) circle (3.8mm);
+  \node[align=center, font=\footnotesize] at (1.6,-0.9) {início periférico\\ larguras 1, 2, 3, 4, 5, 4, 3, 2, 1\\ limite $5+4-1=8$};
+\end{scope}
+\end{tikzpicture}
+\caption{Níveis da busca em largura numa grade $5\times5$ a partir de dois vértices iniciais (circulados). O número em cada vértice é o seu nível. Adaptada do manuscrito elaborado para o ICITS.}
+\label{fig:grade-niveis}
+\end{figure}
+
+Encontrar um vértice de excentricidade máxima custa caro, e por isso se usam vértices pseudoperiféricos, de excentricidade aproximadamente máxima. O algoritmo de \citet{george1979} parte de um vértice qualquer, constrói sua estrutura de níveis, escolhe no último nível um vértice de grau mínimo e repete enquanto a excentricidade aumentar. O método de \citet{cuthill1969} combina esse princípio com uma regra de ordenação dentro dos níveis: os vértices de cada nível são processados na ordem em que foram rotulados, e os vizinhos ainda não rotulados de cada um recebem os próximos rótulos, em ordem crescente de grau. Essa \emph{regra do pai} mantém vizinhos próximos na numeração e reduz a largura efetiva entre níveis consecutivos. O RCM inverte a ordem final \citep{george1971}. O Capítulo~\ref{ch:resultados} mostra que essa regra, mais do que a escolha da centralidade, determina a qualidade das construções estudadas.
+
+\section{Medidas de centralidade}
+\label{sec:fund-centralidades}
+
+Medidas de centralidade quantificam a importância relativa de um vértice na rede \citep{freeman1978,newman2018}. Na heurística estudada, elas ordenam os candidatos dentro de cada nível e ponderam o sorteio do vértice inicial (Capítulo~\ref{ch:metodo}). A premissa da proposta original era que ordenar os vértices pela importância estrutural produziria bandas próximas do ótimo e que a melhor medida dependeria do grafo. Sete medidas foram usadas, com as definições abaixo, em que $\deg(v)$ é o grau, $N(v)$ a vizinhança, $d(u,v)$ a distância e $\sigma_{st}$ o número de caminhos mínimos entre $s$ e $t$, dos quais $\sigma_{st}(v)$ passam por $v$. Constantes de normalização não alteram a ordem induzida e são omitidas quando irrelevantes.
+
+\paragraph{Grau (\textit{Degree}).} Medida local do número de conexões diretas:
+\begin{equation}
+C_D(v)=\frac{\deg(v)}{n-1}.
+\label{eq:5}
+\end{equation}
+
+\paragraph{Proximidade (\textit{Closeness}).} Inverso da distância média aos demais vértices, alta no ``centro'' geométrico do grafo \citep{freeman1978}:
+\begin{equation}
+C_C(v)=\frac{n-1}{\sum_{u\ne v}d(v,u)}.
+\label{eq:6}
+\end{equation}
+
+\paragraph{Intermediação (\textit{Betweenness}).} Fração dos caminhos mínimos que passam por $v$, alta em vértices que funcionam como pontes \citep{freeman1978}; o algoritmo de \citet{brandes2001} a calcula em $O(nm)$:
+\begin{equation}
+C_B(v)=\sum_{s\ne v\ne t}\frac{\sigma_{st}(v)}{\sigma_{st}}.
+\label{eq:7}
+\end{equation}
+
+\paragraph{Autovetor (\textit{Eigenvector}).} A importância de um vértice é proporcional à soma das importâncias dos vizinhos, com $\lambda$ o maior autovalor da matriz de adjacência \citep{bonacich1972}:
+\begin{equation}
+C_E(v)=\frac{1}{\lambda}\sum_{u\in N(v)}C_E(u).
+\label{eq:8}
+\end{equation}
+
+\paragraph{Katz.} Generalização que conta caminhos de todos os comprimentos com atenuação geométrica $\kappa<1/\lambda$ e um termo constante $b$ \citep{katz1953}:
+\begin{equation}
+C_K(v)=\kappa\sum_{u}A_{vu}\,C_K(u)+b.
+\label{eq:9}
+\end{equation}
+
+\paragraph{PageRank.} Cada vizinho transfere parte da sua relevância, dividida pelo seu grau; o fator de amortecimento $d$ (tipicamente 0,85) mistura o passeio aleatório com saltos uniformes \citep{brin1998}:
+\begin{equation}
+PR(v)=\frac{1-d}{n}+d\sum_{u\in N(v)}\frac{PR(u)}{\deg(u)}.
+\label{eq:10}
+\end{equation}
+
+\paragraph{Harmônica (\textit{Harmonic}).} Variante da proximidade que soma os inversos das distâncias e permanece definida em grafos desconexos \citep{boldi2014}:
+\begin{equation}
+C_H(v)=\sum_{u\ne v}\frac{1}{d(v,u)}.
+\label{eq:11}
+\end{equation}
+
+As medidas diferem no custo e no que capturam. Grau é local e custa $O(m)$; proximidade, intermediação e harmônica exigem buscas em largura a partir de muitos vértices e dominam o tempo de pré-processamento nas instâncias maiores (Capítulo~\ref{ch:resultados}); autovetor, Katz e PageRank são espectrais e calculados por iteração de potência. Em malhas regulares, o grau é quase constante e não discrimina os vértices, enquanto proximidade, harmônica e intermediação são máximas no centro, justamente onde uma estrutura de níveis é mais larga (Figura~\ref{fig:grade-niveis}).
+
+\section{Descritores estruturais das instâncias}
+\label{sec:fund-descritores}
+
+Na formulação de \citet{rice1976}, a seleção de algoritmos por instância depende de um espaço de características que descreva as instâncias. Os descritores abaixo foram calculados na fase exploratória como candidatos a essas características e para caracterizar o conjunto de teste (Seção~\ref{sec:res-exploratorio}). Dois deles se relacionam diretamente com a banda: o diâmetro, pelo limite da Seção~\ref{sec:fund-limites}, e a densidade, já que um grafo completo tem $\beta=n-1$.
+
+\paragraph{Conectividade de vértices.} Menor número de vértices cuja remoção desconecta o grafo:
+\begin{equation}
+\kappa_V(G)=\min\{|S| : S\subset V,\; G-S \text{ é desconexo ou trivial}\}.
+\label{eq:12}
+\end{equation}
+
+\paragraph{Conectividade de arestas.} Menor número de arestas cuja remoção desconecta o grafo:
+\begin{equation}
+\kappa_E(G)=\min\{|F| : F\subseteq E,\; G-F \text{ é desconexo}\}.
+\label{eq:13}
+\end{equation}
+
+\paragraph{Conectividade algébrica.} Segundo menor autovalor da matriz laplaciana $L_G=D-A$, positivo se e somente se o grafo é conexo, e maior em grafos mais coesos \citep{fiedler1973}:
+\begin{equation}
+\mu(G)=\lambda_2(L_G).
+\label{eq:14}
+\end{equation}
+
+\paragraph{Densidade.} Razão entre o número de arestas e o máximo possível, de 0 (sem arestas) a 1 (grafo completo):
+\begin{equation}
+\rho(G)=\frac{2m}{n(n-1)}.
+\label{eq:15}
+\end{equation}
+
+\paragraph{Distância média.} Média das distâncias entre pares de vértices de um grafo conexo:
+\begin{equation}
+\mathrm{ASPL}(G)=\binom{n}{2}^{-1}\sum_{u<v}d(u,v).
+\label{eq:16}
+\end{equation}
+
+\paragraph{Diâmetro.} Maior distância entre dois vértices:
+\begin{equation}
+\operatorname{diam}(G)=\max_{u,v\in V}d(u,v).
+\label{eq:17}
+\end{equation}
+
+\paragraph{Componentes conexas.} Número de subgrafos conexos maximais:
+\begin{equation}
+\mathrm{cc}(G)=\text{número de componentes conexas de } G.
+\label{eq:18}
+\end{equation}
+
+\section{Aprendizado por reforço}
+\label{sec:fund-ar}
+
+No aprendizado por reforço, um agente interage com um ambiente modelado como um processo de decisão de Markov, ou \acr{MDP}, $(\mathcal{S},\mathcal{A},P,R,\gamma)$: no instante $t$ observa o estado $s_t$, escolhe a ação $a_t$, recebe a recompensa $r_{t+1}$ e passa ao estado $s_{t+1}$ \citep{sutton2018}. O objetivo é uma política que maximize o retorno descontado $\sum_{k\ge 0}\gamma^k r_{t+k+1}$, com $\gamma\in[0,1)$. A função de valor de ação ótima satisfaz a equação de otimalidade de \citet{bellman1957}, $Q^{\star}(s,a)=\mathbb{E}\left[r_{t+1}+\gamma\max_{a'}Q^{\star}(s_{t+1},a')\mid s_t=s,a_t=a\right]$, e o \textit{Q-learning} \citep{watkins1992} a aproxima sem modelo do ambiente, a partir de transições observadas:
+\begin{equation}
+Q(s,a)\leftarrow Q(s,a)+\eta\left[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\right],
+\label{eq:2}
+\end{equation}
+em que $s'$ é o estado seguinte e $\eta$ a taxa de aprendizado.
+
+Quando o espaço de estados é contínuo, a tabela de valores é substituída por uma rede neural $Q(s,a;\theta)$. A \textit{Deep Q-Network} de \citet{mnih2015} estabiliza esse treinamento com dois mecanismos: uma memória de repetição, da qual se amostram minilotes de transições passadas \citep{lin1992}, e uma rede-alvo com parâmetros $\theta^{-}$, sincronizada periodicamente, que fornece os alvos $y=r+\gamma(1-d)\max_{a'}Q(s',a';\theta^{-})$, com $d$ indicando transição terminal. Os parâmetros $\theta$ minimizam uma perda entre $y$ e $Q(s,a;\theta)$, quadrática ou de Huber (\textit{Smooth L1}), tipicamente com o otimizador Adam \citep{kingma2015}. A exploração segue a política $\epsilon$-gulosa:
+\begin{equation}
+a_t=\begin{cases}\text{ação sorteada uniformemente em }\mathcal{A}, & \text{com probabilidade }\epsilon,\\ \arg\max_{a\in\mathcal{A}}Q(s_t,a;\theta), & \text{com probabilidade }1-\epsilon,\end{cases}
+\label{eq:3}
+\end{equation}
+com $\epsilon$ decrescendo de $\epsilon_0$ a $\epsilon_{\min}$, de forma multiplicativa ($\epsilon\leftarrow\max\{\epsilon_{\min},\epsilon\,\epsilon_{\mathrm{dec}}\}$) ou exponencial no tempo ($\epsilon_t=\max\{\epsilon_{\min},\epsilon_0(\epsilon_{\min}/\epsilon_0)^{t/T}\}$).
+
+\section{\textit{Bandits} de múltiplos braços}
+\label{sec:fund-bandits}
+
+Um \textit{bandit} de $K$ braços é o caso particular do aprendizado por reforço em que as ações não alteram o estado: a cada passo escolhe-se um braço $i$ e observa-se uma recompensa sorteada de uma distribuição própria desse braço \citep{sutton2018}. O dilema entre explorar e aproveitar permanece, mas não há crédito a atribuir a estados futuros. Na seleção adaptativa de operadores, cada heurística é um braço, e a distribuição das recompensas muda ao longo da busca, porque as melhorias ficam mais raras à medida que o incumbente melhora; o problema é, portanto, um \textit{bandit} não estacionário \citep{fialho2010}.
+
+O UCB1 \citep{auer2002} escolhe o braço que maximiza a média observada mais um bônus de incerteza,
+\begin{equation}
+a_t=\arg\max_{i}\left[\bar r_i+c\sqrt{\frac{2\ln t}{n_i}}\right],
+\label{eq:ucb1}
+\end{equation}
+em que $n_i$ é o número de escolhas do braço $i$ e $c$ controla a exploração ($c=1$ na formulação original). O bônus não depende da escala das recompensas, mas a média depende: se as diferenças entre as médias forem muito menores que o bônus, o UCB1 tende a explorar uniformemente.
+
+O \textit{adaptive pursuit} \citep{thierens2005} mantém uma estimativa $\hat q_i$ da recompensa de cada braço e uma distribuição de probabilidade $p_i$ de escolha. Após observar a recompensa $r$ do braço escolhido, atualiza $\hat q_i\leftarrow\hat q_i+\alpha_{\mathrm{ap}}(r-\hat q_i)$ e ``persegue'' o melhor braço $i^{\star}=\arg\max_i\hat q_i$:
+\begin{equation}
+p_{i^\star}\leftarrow p_{i^\star}+\beta_{\mathrm{ap}}\,(p_{\max}-p_{i^\star}),\qquad
+p_{i}\leftarrow p_{i}+\beta_{\mathrm{ap}}\,(p_{\min}-p_{i})\ \ (i\ne i^\star),
+\label{eq:ap}
+\end{equation}
+com $p_{\max}=1-(K-1)p_{\min}$, de modo que todo braço mantém probabilidade mínima $p_{\min}$. Como a escolha do braço perseguido depende apenas da ordem das estimativas, multiplicar as recompensas por uma constante positiva ou somar-lhes uma constante não altera o comportamento do método. O UCB1 não tem essa invariância, porque seu bônus de exploração tem escala absoluta. A diferença se mostrará decisiva no Capítulo~\ref{ch:resultados}.
+
+\section{Seleção de algoritmos e métricas de avaliação de seletores}
+\label{sec:fund-selecao}
+
+Seja $\mathcal{H}=\{h_1,\dots,h_K\}$ um portfólio de heurísticas e $\mathcal{I}$ um conjunto de instâncias. Para comparar instâncias de escalas muito diferentes, usa-se a banda normalizada $\bar B_{ik}=\mathbb{E}[B^{\star}_{ik}]/B_{0,i}$, em que $B^{\star}_{ik}$ é a melhor banda obtida pela heurística $k$ na instância $i$ e $B_{0,i}$ a banda da ordenação original. O SBS é a heurística única de melhor desempenho agregado (por exemplo, menor posto médio), e o VBS escolhe, em cada instância, a heurística de menor banda média \citep{kerschke2019}. Com $P(\sigma)=|\mathcal{I}|^{-1}\sum_i\bar B_{i\sigma}$ o desempenho médio de um seletor $\sigma$, a fração da lacuna fechada é
+\begin{equation}
+\mathrm{GapClosed}(\sigma)=\frac{P(\mathrm{SBS})-P(\sigma)}{P(\mathrm{SBS})-P(\mathrm{VBS})}.
+\label{eq:gapclosed}
+\end{equation}
+O valor é 0 para um seletor equivalente ao SBS, 1 para um seletor equivalente ao VBS, negativo para um seletor pior que o SBS e pode passar de 1 se o seletor trocar de heurística durante a execução de forma útil. Como o denominador pode ser pequeno, a métrica é instável; uma alternativa sem denominador comum é o excesso médio sobre o VBS,
+\begin{equation}
+\mathrm{Exc}(\sigma)=\frac{100\%}{|\mathcal{I}|}\sum_{i\in\mathcal{I}}\frac{\mathbb{E}[B^{\star}_{i\sigma}]-\mathbb{E}[B^{\star}_{i,\mathrm{VBS}}]}{\mathbb{E}[B^{\star}_{i,\mathrm{VBS}}]}.
+\label{eq:excesso}
+\end{equation}
+
+\section{Formulação do problema de pesquisa}
+\label{sec:fund-formulacao}
+
+Seja $\mathcal{C}$ um conjunto de medidas de centralidade e, para cada $c\in\mathcal{C}$, $h_c(G;\xi)$ uma construção aleatorizada guiada por $c$, que devolve uma rotulação de $G$ a partir da semente $\xi$. Um seletor $\sigma$ dispõe de $T$ decisões; na decisão $t$, escolhe $c_t\in\mathcal{C}$ com base no histórico $\mathcal{F}_{t-1}$ das decisões e bandas anteriores, e o ambiente executa $K$ construções com $c_t$. O resultado do seletor é a melhor banda encontrada,
+\begin{equation}
+B^{\star}_T(\sigma)=\min\left\{B_0,\ \min_{1\le t\le T}\ \min_{1\le k\le K}\beta\big(G,h_{c_t}(G;\xi_{t,k})\big)\right\},
+\label{eq:formulacao}
+\end{equation}
+em que $B_0$ é a banda da ordenação original, usada como incumbente inicial nos Estudos IV e V. Os seletores de interesse são o DQN ($\sigma_{\mathrm{DQN}}$), a escolha uniforme ($\sigma_{U}$), cada centralidade fixa ($\sigma_c$), o UCB1 e o \textit{adaptive pursuit}. Como a construção não altera o grafo, as bandas das $K$ construções de uma decisão são independentes do histórico dado $c_t$; o histórico afeta apenas o incumbente e, por meio dele, a recompensa. Essa observação fundamenta a hipótese H4: a dinâmica relevante é a de um \textit{bandit} não estacionário, e não a de um MDP com transições ricas.
+
+Nesses termos, as hipóteses da Seção~\ref{sec:intro-hipoteses} se escrevem como segue, com esperanças tomadas sobre as sementes. H1 afirma que o ganho potencial $\big(\mathbb{E}[B^{\star}_T(\sigma_U)]-\min_c\mathbb{E}[B^{\star}_T(\sigma_c)]\big)/\mathbb{E}[B^{\star}_T(\sigma_U)]$ supera a variação entre sementes. H2 afirma que $\mathbb{E}[B^{\star}_T(\sigma_{\mathrm{DQN}})]<\mathbb{E}[B^{\star}_T(\sigma_U)]$. H3 afirma que trocar a ordem de rotulação dentro dos níveis pela regra do pai reduz $B^{\star}_T$ sob qualquer seletor e elimina a diferença para o RCM. H4 afirma que um \textit{bandit} adequado obtém $B^{\star}_T$ menor que o DQN, com a mesma recompensa e o mesmo orçamento.

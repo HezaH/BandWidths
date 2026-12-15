@@ -1,0 +1,202 @@
+\documentclass[11pt]{ppcic} 
+%\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+%\usepackage[brazilian,hyperpageref]{backref}
+\usepackage[pt-BR]{datetime2}
+\usepackage{enumerate}
+\usepackage{amsthm}
+\usepackage[normalem]{ulem}
+\usepackage{longtable}
+\usepackage{csquotes}
+\usepackage{tikz}
+%\usepackage{pbox} % não usado; desativado para reduzir o tempo de compilação
+%\usepackage{svg} % não usado; desativado para reduzir o tempo de compilação
+%\usepackage{pgf-pie} % não usado; desativado para reduzir o tempo de compilação
+\usepackage{adjustbox}
+%\usepackage{tikz} % duplicado (já carregado acima)
+\usetikzlibrary{positioning, arrows.meta, fit, calc, backgrounds}
+\usepackage{tabularx}
+\usepackage[tight,footnotesize]{subfigure}
+\tikzset{
+  big dot blue/.style={
+    circle, draw=black, inner sep=0pt, 
+    minimum size=4mm, fill=blue!40, text=black
+ }
+}
+\tikzset{
+  big dot green/.style={
+    circle, draw=black, inner sep=0pt, 
+    minimum size=4mm, fill=green!40, text=black
+ }
+}
+\tikzset{
+  big dot red/.style={
+    circle, draw=black, inner sep=0pt, 
+    minimum size=4mm, fill=red!40, text=black
+ }
+}
+\tikzset{
+  dot red/.style={
+    circle, draw=black, inner sep=0pt, 
+    minimum size=2.5mm, fill=red!40, text=black
+ }
+}
+\usepackage{caption} \captionsetup[table]{skip=10pt}
+\usepackage{hyphenat}
+%\bibliographystyle{unsrtnat}
+\bibliographystyle{dcu}
+
+
+\DTMlangsetup{showdayofmonth=false}
+
+\newtheorem{lemma}{Lema}
+\newtheorem{corollary}{Corolário}
+\renewcommand*\contentsname{Sumário}
+\renewcommand{\listfigurename}{Lista de Ilustrações}
+\renewcommand{\listtablename}{Lista de Tabelas}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\chaptername}{Capítulo}
+\renewcommand\bibname{Bibliografia}
+\renewcommand{\figurename}{Figura}
+\newcommand{\warn}[1]{{\color{red} {#1}}}
+\newcommand{\warnadv}[2]{
+{\color{red} {#1}} {\color{blue} \begin{quote}\emph{\small{{#2}}}\end{quote}}}
+
+
+% Abreviações usadas no texto (lista gerada pelo datagidx em \dtables).
+\newacro{AP}{\textit{Adaptive Pursuit}}
+\newacro{AR}{aprendizado por reforço}
+\newacro{BL}{busca local}
+\newacro{CM}{Cuthill--McKee}
+\newacro{DQN}{\textit{Deep Q-Network}}
+\newacro{GPS}{Gibbs--Poole--Stockmeyer}
+\newacro{HB}{Harwell--Boeing}
+\newacro{LCR}{lista de candidatos restrita}
+\newacro{MBMP}{\textit{Matrix Bandwidth Minimization Problem}}
+\newacro{MCH}{\textit{Multi-Centrality Heuristic}}
+\newacro{MDP}{\textit{Markov Decision Process}}
+\newacro{PP}{pseudoperiférico}
+\newacro{RCM}{\textit{Reverse Cuthill--McKee}}
+\newacro{SBS}{\textit{Single Best Solver}}
+\newacro{TOST}{\textit{Two One-Sided Tests}}
+\newacro{UCB}{\textit{Upper Confidence Bound}}
+\newacro{VBS}{\textit{Virtual Best Solver}}
+\newacro{VNS}{\textit{Variable Neighborhood Search}}
+\newcommand{\field}[1]{{\sc {#1}}}
+ 
+\graphicspath{{./figures/}}
+
+\newcommand\dtitle{Estudo sobre Otimização de Largura de Banda em Grafos
+Utilizando Aprendizado por Reforço Profundo}
+% Título em inglês, usado no Abstract (a classe trazia fixo o título de outro trabalho).
+\newcommand\dtitleen{A Study on Graph Bandwidth Optimization Using Deep
+Reinforcement Learning}
+
+\newcommand\dauthor{Helio H. Souza}
+\newcommand\dadvisor{D.Sc. Diego N. Brandão}
+%\newcommand\codvisor{Kele Teixeira Belloze}
+\newcommand\djury{
+	
+	\begin{minipage}{0.9\textwidth}
+	\resizebox{1\textwidth}{!}{
+	\HRule
+	}
+	\end{minipage}
+	\\ Presidente, Professor.\dadvisor \  (CEFET/RJ) \\[0.8cm]
+	\begin{minipage}{0.9\textwidth}
+	\resizebox{1\textwidth}{!}{
+	\HRule
+	}
+	\end{minipage}
+	\\ Professora D.Sc. XXX (CEFET/RJ)\\[0.8cm]
+	\begin{minipage}{0.9\textwidth}
+	\resizebox{1\textwidth}{!}{
+	\HRule
+	}
+	\end{minipage}
+	\\  Professora D.Sc. XXX (UXXX)\\[0.8cm]
+	\begin{minipage}{0.9\textwidth}
+	\resizebox{1\textwidth}{!}{
+	\HRule
+	}
+	%\end{minipage} \\  Professora D.Sc. Kele Belloze (CEFET/RJ) \\[2.5cm]
+}
+
+% para trocar a subfigure de 5.1a para 5.1 (a)
+\renewcommand{\thesubfigure}{(\alph{subfigure})}
+
+% ---------------------------------------------------------------------
+% Correções de \dresumo e \dabstract sem editar ppcic.cls.
+% Na classe, as duas macros terminam com um \end{singlespacing} sem o
+% \begin correspondente (que está comentado), o que gera erro de
+% compilação; e \dabstract traz fixo o título em inglês de outro trabalho.
+% As redefinições abaixo mantêm o mesmo leiaute da classe.
+% ---------------------------------------------------------------------
+\renewcommand{\dresumo}[2]{
+\chapter*{RESUMO}
+\begin{center}
+	\large \dtitle \\[0.5cm]
+\end{center}
+\justifying
+#1
+\newline
+\newline
+Palavras-chave: #2
+}
+\renewcommand{\dabstract}[2]{
+\chapter*{ABSTRACT}
+\begin{center}
+	\large \dtitleen \\[0.5cm]
+\end{center}
+\justifying
+#1
+\newline
+\newline
+Keywords: #2
+\pagebreak
+}
+
+% Rótulos dos algoritmos em português (pacotes algorithm/algorithmic).
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Saída:}}
+\renewcommand{\algorithmicif}{\textbf{se}}
+\renewcommand{\algorithmicthen}{\textbf{então}}
+\renewcommand{\algorithmicelse}{\textbf{senão}}
+\renewcommand{\algorithmicend}{\textbf{fim}}
+\renewcommand{\algorithmicfor}{\textbf{para}}
+\renewcommand{\algorithmicforall}{\textbf{para todo}}
+\renewcommand{\algorithmicdo}{\textbf{faça}}
+\renewcommand{\algorithmicwhile}{\textbf{enquanto}}
+\renewcommand{\algorithmicreturn}{\textbf{retorne}}
+
+\definecolor{azure}{rgb}{0.0, 0.5, 1.0}
+\newcommand{\luisR}[1]{\textcolor{red}{#1}}
+\newcommand{\luisB}[1]{\textcolor{azure}{#1}}
+
+%\hyphenation{ pos-ta-gem si-lá-bi-ca}
+\hyphenation{ Fi-gu-ra Fi-gu-ras}
+
+\begin{document}
+
+\include{capitulos/0-Preambulo}
+
+\pagenumbering{arabic}
+\justifying
+
+%\include{capitulos/0-Preambulo}
+\include{capitulos/01-Introducao}
+\include{capitulos/02-TrabalhosRelacionados}
+\include{capitulos/03-ApresentacaoProblema}
+\include{capitulos/04-Metodologia}
+\include{capitulos/05-Resultados}
+\include{capitulos/06-Conclusao}
+
+
+\label{bibpage}
+\addcontentsline{toc}{section}{Referências Bibliográficas}
+\bibliography{references}
+
+\label{lastpage}
+
+\end{document}
