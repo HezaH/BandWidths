@@ -1,51 +1,60 @@
-\documentclass[11pt]{ppcic} 
+\documentclass[11pt]{ppcic}
 %\usepackage[brazil]{babel}
 \usepackage[utf8]{inputenc}
 %\usepackage[brazilian,hyperpageref]{backref}
 \usepackage[pt-BR]{datetime2}
 \usepackage{enumerate}
 \usepackage{amsthm}
-\usepackage[normalem]{ulem}
-\usepackage{longtable}
-\usepackage{csquotes}
-\usepackage{tikz}
-%\usepackage{pbox} % não usado; desativado para reduzir o tempo de compilação
-%\usepackage{svg} % não usado; desativado para reduzir o tempo de compilação
-%\usepackage{pgf-pie} % não usado; desativado para reduzir o tempo de compilação
+%\usepackage[normalem]{ulem}  % não usado (desativado para acelerar a compilação)
+%\usepackage{longtable}        % não usado
+%\usepackage{csquotes}         % não usado
+% TikZ desativado: é o pacote mais pesado do preâmbulo e era usado só em duas
+% figuras simples, refeitas com tabular (Figuras da grade 5x5 e do laço do
+% agente). Para reativar, descomente \usepackage{tikz}, \usetikzlibrary e os
+% estilos \tikzset abaixo.
+%\usepackage{tikz}
+% Pacotes do template que não são usados no texto foram desativados (e não
+% apagados) para reduzir o tempo de compilação, que é limitado no Overleaf:
+%\usepackage{pbox}
+%\usepackage{svg}     % exige conversão externa de SVG; nenhuma figura SVG é usada
+%\usepackage{pgf-pie}
 \usepackage{adjustbox}
-%\usepackage{tikz} % duplicado (já carregado acima)
-\usetikzlibrary{positioning, arrows.meta, fit, calc, backgrounds}
+%\usetikzlibrary{positioning, arrows.meta, fit, calc, backgrounds}
 \usepackage{tabularx}
-\usepackage[tight,footnotesize]{subfigure}
-\tikzset{
-  big dot blue/.style={
-    circle, draw=black, inner sep=0pt, 
-    minimum size=4mm, fill=blue!40, text=black
- }
-}
-\tikzset{
-  big dot green/.style={
-    circle, draw=black, inner sep=0pt, 
-    minimum size=4mm, fill=green!40, text=black
- }
-}
-\tikzset{
-  big dot red/.style={
-    circle, draw=black, inner sep=0pt, 
-    minimum size=4mm, fill=red!40, text=black
- }
-}
-\tikzset{
-  dot red/.style={
-    circle, draw=black, inner sep=0pt, 
-    minimum size=2.5mm, fill=red!40, text=black
- }
-}
+% O pacote subfigure redefine contadores do tocloft, carregado pela classe, e
+% interrompe a compilação ("\c@lofdepth already defined"). Não é usado.
+%\usepackage[tight,footnotesize]{subfigure}
+%\tikzset{
+%  big dot blue/.style={
+%    circle, draw=black, inner sep=0pt,
+%    minimum size=4mm, fill=blue!40, text=black
+% }
+%}
+%\tikzset{
+%  big dot green/.style={
+%    circle, draw=black, inner sep=0pt,
+%    minimum size=4mm, fill=green!40, text=black
+% }
+%}
+%\tikzset{
+%  big dot red/.style={
+%    circle, draw=black, inner sep=0pt,
+%    minimum size=4mm, fill=red!40, text=black
+% }
+%}
+%\tikzset{
+%  dot red/.style={
+%    circle, draw=black, inner sep=0pt,
+%    minimum size=2.5mm, fill=red!40, text=black
+% }
+%}
 \usepackage{caption} \captionsetup[table]{skip=10pt}
 \usepackage{hyphenat}
 %\bibliographystyle{unsrtnat}
 \bibliographystyle{dcu}
 
+% O cabeçalho da classe (fancyhdr) pede ao menos 13,6pt; evita um aviso por página.
+\setlength{\headheight}{13.6pt}
 
 \DTMlangsetup{showdayofmonth=false}
 
@@ -63,7 +72,8 @@
 {\color{red} {#1}} {\color{blue} \begin{quote}\emph{\small{{#2}}}\end{quote}}}
 
 
-% Abreviações usadas no texto (lista gerada pelo datagidx em \dtables).
+% Abreviações usadas no texto (a lista é gerada pelo datagidx em \dtables).
+% As siglas XAI e STEM do template pertenciam a outro trabalho e foram substituídas.
 \newacro{AP}{\textit{Adaptive Pursuit}}
 \newacro{AR}{aprendizado por reforço}
 \newacro{BL}{busca local}
@@ -83,8 +93,8 @@
 \newacro{VBS}{\textit{Virtual Best Solver}}
 \newacro{VNS}{\textit{Variable Neighborhood Search}}
 \newcommand{\field}[1]{{\sc {#1}}}
- 
-\graphicspath{{./figures/}}
+
+\graphicspath{{./figuras/}}
 
 \newcommand\dtitle{Estudo sobre Otimização de Largura de Banda em Grafos
 Utilizando Aprendizado por Reforço Profundo}
@@ -96,7 +106,7 @@ Reinforcement Learning}
 \newcommand\dadvisor{D.Sc. Diego N. Brandão}
 %\newcommand\codvisor{Kele Teixeira Belloze}
 \newcommand\djury{
-	
+
 	\begin{minipage}{0.9\textwidth}
 	\resizebox{1\textwidth}{!}{
 	\HRule
@@ -115,15 +125,18 @@ Reinforcement Learning}
 	}
 	\end{minipage}
 	\\  Professora D.Sc. XXX (UXXX)\\[0.8cm]
-	\begin{minipage}{0.9\textwidth}
-	\resizebox{1\textwidth}{!}{
-	\HRule
-	}
+	% Quarto membro (opcional). No template, este bloco abria um minipage sem
+	% fechá-lo, o que colocava o resto do documento dentro dele e quebrava
+	% tabelas e figuras ("Not in outer par mode"). Para usar, descomente tudo:
+	%\begin{minipage}{0.9\textwidth}
+	%\resizebox{1\textwidth}{!}{
+	%\HRule
+	%}
 	%\end{minipage} \\  Professora D.Sc. Kele Belloze (CEFET/RJ) \\[2.5cm]
 }
 
 % para trocar a subfigure de 5.1a para 5.1 (a)
-\renewcommand{\thesubfigure}{(\alph{subfigure})}
+%\renewcommand{\thesubfigure}{(\alph{subfigure})} % depende do subfigure, desativado
 
 % ---------------------------------------------------------------------
 % Correções de \dresumo e \dabstract sem editar ppcic.cls.
@@ -156,7 +169,7 @@ Keywords: #2
 \pagebreak
 }
 
-% Rótulos dos algoritmos em português (pacotes algorithm/algorithmic).
+% Rótulos dos algoritmos em português (pacotes algorithm/algorithmic da classe).
 \floatname{algorithm}{Algoritmo}
 \renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
 \renewcommand{\algorithmicensure}{\textbf{Saída:}}
@@ -176,6 +189,23 @@ Keywords: #2
 
 %\hyphenation{ pos-ta-gem si-lá-bi-ca}
 \hyphenation{ Fi-gu-ra Fi-gu-ras}
+
+% ---------------------------------------------------------------------
+% Compilação por partes (Overleaf gratuito, que interrompe compilações longas
+% por limite de tempo; o log fica cortado no meio, sem nenhuma linha de erro).
+% Roteiro, se a compilação completa estourar o tempo:
+%  1. No Overleaf, Logs > ícone da lixeira ("Clear cached files").
+%  2. Descomente a 1a linha \includeonly abaixo e compile; repita com a 2a,
+%     a 3a e a 4a (comente a anterior antes). Cada parte é curta e o Overleaf
+%     guarda os .aux e o .bbl entre as compilações.
+%  3. Comente todas e compile o documento completo: com os auxiliares já
+%     prontos, ele precisa de menos passadas.
+%  Opcional: Recompile > "Compile mode: Fast [draft]" omite as imagens e
+%  acelera as compilações de revisão do texto.
+%\includeonly{capitulos/0-Preambulo,capitulos/01-Introducao,capitulos/02-TrabalhosRelacionados}
+%\includeonly{capitulos/0-Preambulo,capitulos/03-ApresentacaoProblema,capitulos/04-Metodologia}
+%\includeonly{capitulos/0-Preambulo,capitulos/05-Resultados}
+%\includeonly{capitulos/0-Preambulo,capitulos/06-Conclusao}
 
 \begin{document}
 

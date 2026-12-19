@@ -1,12 +1,12 @@
-\chapter{Considerações Parciais e Plano de Trabalho}
+\chapter{Considerações Parciais}
 \label{ch:conclusao}
 
-Este capítulo resume as respostas obtidas até a qualificação (Seção~\ref{sec:conc-sintese}), consolida as contribuições (Seção~\ref{sec:conc-contribuicoes}), discute as limitações (Seção~\ref{sec:conc-limitacoes}) e apresenta o plano de trabalho até a defesa, com o cronograma e a produção científica (Seções~\ref{sec:conc-plano} a~\ref{sec:conc-producao}).
+O presente capítulo tem como objetivo consolidar o que foi obtido até a qualificação. Primeiramente, são resumidas as respostas às questões de pesquisa (Seção~\ref{sec:conc-sintese}); em seguida, os resultados comprovados são separados das hipóteses ainda em aberto e dos trabalhos futuros (Seção~\ref{sec:conc-status}). Na sequência, são consolidadas as contribuições (Seção~\ref{sec:conc-contribuicoes}) e discutidas as limitações (Seção~\ref{sec:conc-limitacoes}). Por fim, apresenta-se o plano de trabalho até a defesa, com o cronograma e a produção científica (Seções~\ref{sec:conc-plano} a~\ref{sec:conc-producao}).
 
 \section{Síntese dos resultados}
 \label{sec:conc-sintese}
 
-A pesquisa partiu da proposta de usar um agente DQN para escolher, a cada decisão, a medida de centralidade que guia uma heurística construtiva para a redução de largura de banda. Os cinco estudos responderam às quatro questões de pesquisa da Seção~\ref{sec:intro-problema}.
+A pesquisa partiu da proposta de utilizar um agente DQN para escolher, a cada decisão, a medida de centralidade que guia uma heurística construtiva para a redução de largura de banda. A partir dos cinco estudos realizados, foram obtidas respostas para as quatro questões de pesquisa enunciadas na Seção~\ref{sec:intro-problema}, resumidas a seguir.
 
 \begin{description}
 	\item[QP1.] Os resultados publicados do Q-MCH não se sustentam na mesma métrica. As colunas de referência do artigo estão em $2\beta+1$, e a do método, em $\beta$; na mesma métrica, o Q-MCH publicado perde para o RCM em 22 de 26 instâncias. A fase exploratória deste trabalho tinha o mesmo problema, e as reduções de 45\% a 98\% que ela registrou não medem a qualidade do método (Seções~\ref{sec:res-exploratorio} e~\ref{sec:res-estudo1}).
@@ -15,12 +15,42 @@ A pesquisa partiu da proposta de usar um agente DQN para escolher, a cada decis�
 	\item[QP4.] Um \textit{bandit} insensível à escala da recompensa, o \textit{adaptive pursuit}, fecha de 62\% a 76\% da distância entre o SBS e o VBS, enquanto o DQN fecha cerca de 8\%. O DQN falha porque a normalização da recompensa por $B_0$ concentra quase todo o sinal de aprendizado na primeira decisão e porque o estado quase não varia depois dela (Seções~\ref{sec:res-e3} e~\ref{sec:res-mecanismo}).
 \end{description}
 
-Em conjunto, os resultados mostram que a seleção de centralidades tem valor pequeno e dependente da construção, que esse valor pode ser capturado por um seletor adequado e que a formulação avaliada do DQN não o captura por razões identificáveis e corrigíveis. O resultado negativo diz respeito ao DQN nesta formulação, e não à seleção adaptativa em geral.
+Em conjunto, os resultados mostram que a seleção de centralidades possui valor pequeno e dependente da construção; que esse valor pode ser capturado por um seletor adequado; e que a formulação avaliada do DQN não o captura, por razões identificáveis e corrigíveis. Cabe ressaltar que o resultado negativo diz respeito ao DQN nesta formulação, e não à seleção adaptativa em geral.
+
+\section{Resultados comprovados, hipóteses e trabalhos futuros}
+\label{sec:conc-status}
+
+Com o intuito de evitar que as conclusões sejam lidas além do que os dados sustentam, a Tabela~\ref{tab:conc-status} classifica as principais afirmações deste texto em três categorias. A categoria \emph{Comprovado} indica um resultado medido nos experimentos do Capítulo~\ref{ch:resultados}, nas condições ali descritas. A categoria \emph{Hipótese} indica uma interpretação compatível com os dados, porém ainda não testada por um experimento desenhado para ela. Por fim, a categoria \emph{Trabalho futuro} indica uma questão que os dados atuais não permitem responder.
+
+\begin{table}[htbp]
+\centering
+\caption{Situação das principais afirmações na data da qualificação.}
+\label{tab:conc-status}
+\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}L{2.0cm} X L{3.2cm}@{}}
+\toprule
+Categoria & Afirmação & Evidência ou condição \\
+\midrule
+Comprovado & As colunas Original e Cuthill do artigo do Q-MCH estão em $2\beta+1$, e a do método, em $\beta$; na mesma métrica, o Q-MCH publicado perde para o RCM em 22 de 26 instâncias. & Estudo~I, quatro evidências independentes (Seção~\ref{sec:res-metricas}). \\
+Comprovado & Com orçamento pareado, o DQN é estatisticamente equivalente à escolha aleatória em 9 de 10 instâncias discriminantes (10 de 10 com a construção \textsc{pai}). & Estudo~IV, 30 sementes, TOST com margem definida \textit{a priori}. \\
+Comprovado & A construção \textsc{pai} reduz a banda média do DQN em 16\% a 36\% e o leva abaixo do RCM nas dez instâncias discriminantes. & Estudo~V (E1), 30 sementes, 13 instâncias HB. \\
+Comprovado & O \textit{adaptive pursuit} fecha de 62\% a 76\% da lacuna entre SBS e VBS na construção \textsc{nível}; com a construção \textsc{pai}, nenhum seletor se destaca. & Estudo~V (E3), IC por \textit{bootstrap} e análise sem uma instância. \\
+Comprovado & Nas malhas, a primeira decisão concentra de 90\% a 97\% da recompensa positiva do DQN, e o estado quase não varia depois dela. & Registros de decisão do Estudo~V. \\
+Comprovado, com uma semente & A reimplementação com construção \textsc{pai} vence o RCM do SciPy em 77 de 104 instâncias e em 21 de 22 matrizes do survey. & Estudo~I; depende de repetição com mais sementes e com o RCM do NetworkX. \\
+Hipótese & A falha do DQN decorre da formulação (incumbente inicial em $B_0$, recompensa normalizada por $B_0$ e estado pouco informativo), e não do algoritmo de aprendizado. & Mecanismo observado; correção ainda não testada (Frente~2). \\
+Hipótese & A vantagem do AP sobre o UCB1 e o DQN se deve à invariância à escala da recompensa, e não à normalização aplicada só aos \textit{bandits}. & Fator de confusão reconhecido; ablação planejada (Frente~2). \\
+Hipótese & Descritores estruturais da instância podem orientar a escolha da centralidade ou de outros componentes. & As diretrizes da fase exploratória não se sustentaram; o teste exige estado com descritores (Frente~3). \\
+Trabalho futuro & Uma formulação corrigida supera o AP e a escolha aleatória sobre a construção \textsc{pai}. & Frente~3. \\
+Trabalho futuro & O método é competitivo com metaheurísticas e com o RCM sob limite de tempo, em grande porte, e acelera resolvedores de sistemas lineares. & Frente~4. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Contribuições}
 \label{sec:conc-contribuicoes}
 
-As contribuições já obtidas foram apresentadas na Seção~\ref{sec:intro-contribuicoes} e sustentadas no Capítulo~\ref{ch:resultados}: a auditoria metodológica do Q-MCH (C1), o protocolo de avaliação com orçamento pareado e a demonstração da fragilidade do GapClosed (C2), a evidência negativa com mecanismo identificado (C3), a identificação da regra do pai como fator dominante (C4), a evidência de que a seleção tem valor com um seletor adequado (C5) e a infraestrutura reprodutível (C6). As contribuições esperadas para a dissertação, ainda não obtidas, são:
+As contribuições já obtidas foram apresentadas na Seção~\ref{sec:intro-contribuicoes} e sustentadas no Capítulo~\ref{ch:resultados}, a saber: a auditoria metodológica do Q-MCH (C1); o protocolo de avaliação com orçamento pareado e a demonstração da fragilidade do GapClosed (C2); a evidência negativa com mecanismo identificado (C3); a identificação da regra do pai como fator dominante (C4); a evidência de que a seleção tem valor quando realizada por um seletor adequado (C5); e a infraestrutura reprodutível (C6). Já as contribuições esperadas para a dissertação, ainda não obtidas, são:
 
 \begin{itemize}
 	\item uma formulação de seleção adaptativa (recompensa, estado e espaço de ações) que seja efetiva sobre a construção \textsc{pai} e competitiva com o RCM e com metaheurísticas sob limite de tempo;
@@ -28,17 +58,17 @@ As contribuições já obtidas foram apresentadas na Seção~\ref{sec:intro-cont
 	\item um conjunto de recomendações para a avaliação de seleção aprendida de heurísticas, derivado dos erros identificados: métrica única, referência nula com o mesmo orçamento, medidas independentes do SBS, testes de equivalência e análise do mecanismo pelos registros de decisão.
 \end{itemize}
 
-Para a Ciência de Dados, a principal contribuição é metodológica. O trabalho mostra, num problema concreto, como um resultado aparentemente forte pode decorrer de uma métrica inconsistente, de uma referência fraca ou de um orçamento desigual, e como desenho experimental, inferência estatística e análise dos dados de execução permitem separar o efeito do aprendizado do efeito dos demais componentes. A mesma postura se aplica a qualquer avaliação de modelos de aprendizado usados como componentes de sistemas maiores.
+No âmbito da Ciência da Computação, a principal contribuição é metodológica e se aplica à área de otimização combinatória com aprendizado. O presente trabalho mostra, em um problema clássico de algoritmos em grafos, como um resultado aparentemente forte pode decorrer de uma métrica inconsistente, de uma referência fraca ou de um orçamento desigual. Mostra, ainda, como o desenho experimental, a inferência estatística e a análise dos registros de execução permitem separar o efeito do aprendizado do efeito dos demais componentes de uma heurística. Essa mesma postura se aplica a qualquer avaliação de componentes aprendidos dentro de algoritmos de otimização.
 
 \section{Limitações}
 \label{sec:conc-limitacoes}
 
-As ameaças à validade de cada estudo foram discutidas na Seção~\ref{sec:res-ameacas}. Do ponto de vista do escopo, o trabalho tem cinco limitações gerais. Trata apenas da largura de banda, e não de medidas relacionadas, como o perfil e o envelope. Avalia apenas heurísticas construtivas por níveis, com ou sem busca local. Treina um seletor novo para cada instância, sem transferência entre instâncias. Define o orçamento em construções, sem contar o cálculo das centralidades, que domina o custo nos grafos grandes. E conclui sobre o DQN a partir de um núcleo de dez instâncias discriminantes, com predomínio das malhas \texttt{lshp}, enquanto os estudos com mais instâncias usaram uma execução por instância. A revisão da literatura, por fim, é narrativa e crítica; o mapeamento sistemático ainda não foi realizado.
+As ameaças à validade de cada estudo foram discutidas na Seção~\ref{sec:res-ameacas}. Do ponto de vista do escopo, o trabalho apresenta cinco limitações gerais. Primeiramente, trata apenas da largura de banda, e não de medidas relacionadas, como o perfil e o envelope. Em segundo lugar, avalia apenas heurísticas construtivas por níveis, com ou sem busca local. Além disso, treina um seletor novo para cada instância, sem transferência entre instâncias, e define o orçamento em construções, sem contabilizar o cálculo das centralidades, que domina o custo nos grafos grandes. Por fim, conclui sobre o DQN a partir de um núcleo de dez instâncias discriminantes, com predomínio das malhas \texttt{lshp}, enquanto os estudos com mais instâncias utilizaram uma execução por instância. Soma-se a isso o fato de a revisão da literatura ser narrativa e crítica, uma vez que o mapeamento sistemático ainda não foi realizado.
 
 \section{Plano de trabalho}
 \label{sec:conc-plano}
 
-O plano está organizado em cinco frentes, em ordem de prioridade. As duas primeiras removem as limitações dos resultados atuais e devem ser concluídas antes das demais.
+O plano de trabalho está organizado em cinco frentes, em ordem de prioridade. As duas primeiras têm como finalidade remover as limitações dos resultados atuais e, por isso, devem ser concluídas antes das demais.
 
 \paragraph{Frente 1: consolidação dos resultados.} Repetir o Estudo~I com o RCM do NetworkX, pelo menos três sementes e a construção \textsc{pai}, para confirmar a comparação com o RCM em 104 instâncias. Corrigir a equivalência entre $\alpha=0$ e $\alpha=1$ e repetir a condição $\alpha$ do Estudo~II. Sortear o conjunto de vértices pseudoperiféricos uma vez por instância, e não por execução, e incluir \texttt{bcsstk05} na ablação do início PP. Verificar a origem da diferença entre as medianas da mesma configuração nos Estudos~I e~II.
 
@@ -53,7 +83,7 @@ O plano está organizado em cinco frentes, em ordem de prioridade. As duas prime
 \section{Cronograma}
 \label{sec:conc-cronograma}
 
-A Tabela~\ref{tab:cronograma} distribui as atividades pelos trimestres seguintes à qualificação. O cronograma é uma proposta, a ser ajustada com o orientador e aos prazos do programa.
+A Tabela~\ref{tab:cronograma} distribui as atividades pelos trimestres seguintes à qualificação. Cabe ressaltar que o cronograma constitui uma proposta, a ser ajustada com o orientador e aos prazos do programa.
 
 \begin{table}[htbp]
 \centering
@@ -80,9 +110,9 @@ Defesa & & & & $\bullet$ \\
 \section{Produção científica}
 \label{sec:conc-producao}
 
-O Estudo~IV deu origem a um manuscrito em inglês, elaborado para o ICITS, que avalia a seleção de centralidades por DQN com orçamento pareado. O Estudo~V, com as extensões E1 a E3 e a análise do mecanismo, é a base prevista para um segundo artigo, a ser escrito após as ablações da Frente~2. Código, dados, tabelas e relatórios de todos os estudos estão disponíveis no repositório do projeto \citep{hezah2026}.
+O Estudo~IV deu origem a um manuscrito em inglês, \textit{A Matched-Budget Assessment of DQN Centrality Selection for Matrix Bandwidth Minimization}, preparado para o ICITS'27 na versão anonimizada para revisão, que avalia a seleção de centralidades por DQN com orçamento pareado. Por sua vez, o Estudo~V, com as extensões E1 a E3 e a análise do mecanismo, constitui a base prevista para um segundo artigo, a ser escrito após as ablações da Frente~2. Código, dados, tabelas e relatórios de todos os estudos estão disponíveis no repositório do projeto \citep{hezah2026}.
 
 \section{Considerações finais}
 \label{sec:conc-finais}
 
-O trabalho começou com a expectativa de que um agente de aprendizado por reforço profundo aprenderia a escolher a melhor centralidade para cada grafo. Os dados mostraram outra coisa: a métrica inicial inflava os ganhos, a regra de construção explicava a qualidade das soluções, e o agente, nesta formulação, não aprendia por causa de uma transição dominante na recompensa. Esses achados não encerram a questão; eles a tornam mais precisa. A etapa seguinte é verificar se uma formulação que corrija a recompensa, enriqueça o estado e use a construção \textsc{pai} transforma o pequeno potencial medido em ganho real, sob limite de tempo e em instâncias de grande porte.
+O presente trabalho começou com a expectativa de que um agente de aprendizado por reforço profundo aprenderia a escolher a melhor centralidade para cada grafo. Os dados, entretanto, mostraram outro cenário: a métrica inicial inflava os ganhos, a regra de construção explicava a qualidade das soluções e o agente, nesta formulação, não aprendia em razão de uma transição dominante na recompensa. Esses achados não encerram a questão; pelo contrário, tornam-na mais precisa. Dessa forma, a etapa seguinte consiste em verificar se uma formulação que corrija a recompensa, enriqueça o estado e utilize a construção \textsc{pai} transforma o pequeno potencial medido em ganho real, sob limite de tempo e em instâncias de grande porte.

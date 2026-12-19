@@ -1,15 +1,15 @@
-\chapter{Resultados e Discussão}
+\chapter{Resultados}
 \label{ch:resultados}
 
-Este capítulo apresenta os resultados na ordem em que foram obtidos, porque cada estudo foi desenhado a partir das conclusões do anterior (Seção~\ref{sec:3}). A Seção~\ref{sec:res-exploratorio} reexamina a fase exploratória e mostra por que a métrica usada naquela fase não permitia avaliar o método. As Seções~\ref{sec:res-estudo1} a~\ref{sec:res-estudo5} apresentam os cinco estudos. A Seção~\ref{sec:res-discussao} integra os resultados, avalia as hipóteses da Seção~\ref{sec:intro-hipoteses}, relaciona os achados com a literatura e discute as ameaças à validade.
+O presente capítulo apresenta os resultados na ordem em que foram obtidos, uma vez que cada estudo foi desenhado a partir das conclusões do anterior (Seção~\ref{sec:3}). Primeiramente, a Seção~\ref{sec:res-exploratorio} reexamina a fase exploratória e evidencia por que a métrica utilizada naquela fase não permitia avaliar o método. Em seguida, as Seções~\ref{sec:res-estudo1} a~\ref{sec:res-estudo5} apresentam os cinco estudos. Por fim, a Seção~\ref{sec:res-discussao} integra os resultados, avalia as hipóteses da Seção~\ref{sec:intro-hipoteses}, relaciona os achados com a literatura e discute as ameaças à validade.
 
-Em todo o capítulo, \emph{resultado} designa um valor medido nos experimentos descritos no Capítulo~\ref{ch:metodo}; interpretações e hipóteses ainda não testadas são identificadas como tais. As bandas estão em semibanda $\beta$ (Equação~\eqref{eq:1}), salvo indicação explícita, e diferenças negativas em relação ao RCM indicam que o método é melhor. As instâncias aparecem com os nomes dos arquivos de cada base; \texttt{lshp\_265} (base \textit{newdata}) e \texttt{lshp265} (núcleo HB), por exemplo, são a mesma matriz.
+Ao longo de todo o capítulo, o termo \emph{resultado} designa um valor medido nos experimentos descritos no Capítulo~\ref{ch:metodo}; interpretações e hipóteses ainda não testadas são identificadas como tais. Salvo indicação explícita, as bandas estão expressas em semibanda $\beta$ (Equação~\eqref{eq:1}), e diferenças negativas em relação ao RCM indicam que o método é melhor. Além disso, as instâncias aparecem com os nomes dos arquivos de cada base; \texttt{lshp\_265} (base \textit{newdata}) e \texttt{lshp265} (núcleo HB), por exemplo, correspondem à mesma matriz.
 
 % =====================================================================
 \section{Fase exploratória e a escolha da métrica}
 \label{sec:res-exploratorio}
 
-A fase exploratória aplicou a primeira versão do sistema, com o agente DQN escolhendo entre sete centralidades, a 36 matrizes de seis famílias. As frequências de escolha registradas nas Figuras~\ref{fig:1} e~\ref{fig:2} somam 1.500 construções por instância, em múltiplos de 15, o que corresponde a 100 decisões de 15 construções. Para cada instância, registraram-se a banda inicial, a melhor banda obtida e a centralidade que a produziu.
+Na fase exploratória, aplicou-se a primeira versão do sistema, com o agente DQN escolhendo entre sete centralidades, a 36 matrizes de seis famílias. As frequências de escolha registradas nas Figuras~\ref{fig:1} e~\ref{fig:2} somam 1.500 construções por instância, em múltiplos de 15, o que corresponde a 100 decisões de 15 construções. Para cada instância, foram registradas a banda inicial, a melhor banda obtida e a centralidade que a produziu.
 
 \subsection{A redução aparente da banda}
 \label{sec:9.1}
@@ -29,7 +29,7 @@ que, na Tabela~\ref{tab:resultados}, vai de 45,3\% (\texttt{bfwa782}) a 98,5\% (
 
 \begin{table}[p]
 \centering
-\caption{Fase exploratória. As colunas Inicial, Centralidade, $\beta$ obtido e Decay reproduzem o registro original; foram acrescentadas $\beta_0$ (semibanda da ordenação do arquivo), o RCM do SciPy recalculado sobre o mesmo grafo, a razão entre $\beta$ obtido e o RCM e a redução sobre $\beta_0$. A banda inicial está em $2\beta'+1$, na ordem de inserção do NetworkX; as demais bandas estão em $\beta$.}
+\caption{Fase exploratória. As colunas Inicial, Centralidade, $\beta$ obtido e Decay reproduzem o registro original; foram acrescentadas $\beta_0$ (semibanda da ordenação do arquivo), o RCM do SciPy recalculado sobre o mesmo grafo, a razão entre $\beta$ obtido e o RCM e a redução sobre $\beta_0$. A banda inicial está em $2\beta'+1$, na ordem de inserção do NetworkX; as demais bandas estão em $\beta$. As colunas $n$ e $m$ são o número de vértices e de arestas do grafo processado (maior componente conexa, sem laços); o registro original trazia contagens de arestas diferentes em 19 instâncias, em algumas famílias com arestas contadas nos dois sentidos.}
 \label{tab:resultados}
 \scriptsize
 \setlength{\tabcolsep}{3.4pt}
@@ -38,42 +38,42 @@ que, na Tabela~\ref{tab:resultados}, vai de 45,3\% (\texttt{bfwa782}) a 98,5\% (
 \toprule
 Instância & $n$ & $m$ & Inicial & $\beta_0$ & Centralidade & $\beta$ obtido & RCM & Razão & Decay (\%) & Red.~$\beta_0$ (\%) \\
 \midrule
-\texttt{bp\_0} & 822 & 3.275 & 1.549 & 820 & Autovetor & 573 & 410 & 1,40 & 63,0 & 30,1 \\
-\texttt{bp\_1000} & 822 & 4.657 & 1.643 & 820 & Autovetor & 639 & 517 & 1,24 & 61,1 & 22,1 \\
-\texttt{bp\_1200} & 822 & 4.720 & 1.643 & 820 & PageRank & 641 & 525 & 1,22 & 61,0 & 21,8 \\
-\texttt{bp\_1400} & 822 & 4.785 & 1.643 & 820 & Intermediação & 643 & 548 & 1,17 & 60,9 & 21,6 \\
-\texttt{bp\_1600} & 822 & 4.835 & 1.643 & 820 & Proximidade & 646 & 561 & 1,15 & 60,7 & 21,2 \\
-\texttt{bp\_200} & 822 & 3.800 & 1.633 & 820 & Intermediação & 596 & 470 & 1,27 & 63,5 & 27,3 \\
-\texttt{bp\_400} & 822 & 4.026 & 1.627 & 820 & Proximidade & 628 & 507 & 1,24 & 61,4 & 23,4 \\
-\texttt{bp\_600} & 822 & 4.170 & 1.627 & 820 & Harmônica & 624 & 513 & 1,22 & 61,6 & 23,9 \\
-\texttt{bp\_800} & 822 & 4.530 & 1.643 & 820 & PageRank & 631 & 543 & 1,16 & 61,6 & 23,0 \\
+\texttt{bp\_0} & 822 & 3.260 & 1.549 & 820 & Autovetor & 573 & 410 & 1,40 & 63,0 & 30,1 \\
+\texttt{bp\_1000} & 822 & 4.635 & 1.643 & 820 & Autovetor & 639 & 517 & 1,24 & 61,1 & 22,1 \\
+\texttt{bp\_1200} & 822 & 4.698 & 1.643 & 820 & PageRank & 641 & 525 & 1,22 & 61,0 & 21,8 \\
+\texttt{bp\_1400} & 822 & 4.760 & 1.643 & 820 & Intermediação & 643 & 548 & 1,17 & 60,9 & 21,6 \\
+\texttt{bp\_1600} & 822 & 4.809 & 1.643 & 820 & Proximidade & 646 & 561 & 1,15 & 60,7 & 21,2 \\
+\texttt{bp\_200} & 822 & 3.788 & 1.633 & 820 & Intermediação & 596 & 470 & 1,27 & 63,5 & 27,3 \\
+\texttt{bp\_400} & 822 & 4.015 & 1.627 & 820 & Proximidade & 628 & 507 & 1,24 & 61,4 & 23,4 \\
+\texttt{bp\_600} & 822 & 4.157 & 1.627 & 820 & Harmônica & 624 & 513 & 1,22 & 61,6 & 23,9 \\
+\texttt{bp\_800} & 822 & 4.518 & 1.643 & 820 & PageRank & 631 & 543 & 1,16 & 61,6 & 23,0 \\
 \texttt{shl\_0} & 663 & 1.682 & 1.285 & 661 & PageRank & 523 & 426 & 1,23 & 59,3 & 20,9 \\
 \texttt{lshp\_265} & 265 & 744 & 511 & 256 & Grau & 26 & 18 & 1,44 & 94,9 & 89,8 \\
 \texttt{lshp\_406} & 406 & 1.155 & 783 & 394 & Grau & 33 & 22 & 1,50 & 95,8 & 91,6 \\
 \texttt{lshp1009} & 1.009 & 2.928 & 1.953 & 991 & Grau & 51 & 34 & 1,50 & 97,4 & 94,9 \\
 \texttt{lshp1270} & 1.270 & 3.699 & 2.457 & 1.250 & Grau & 59 & 65 & 0,91 & 97,6 & 95,3 \\
-\texttt{lshp1561} & 1.561 & 4.560 & 3.019 & 1.539 & Grau & 68 & 43 & 1,58 & 97,8 & 95,6 \\
+\texttt{lshp1561} & 1.561 & 4.560 & 3.019 & 1.539 & Grau & 68 & 43 & 1,58 & 97,7 & 95,6 \\
 \texttt{lshp1882} & 1.882 & 5.511 & 3.641 & 1.858 & Grau & 74 & 46 & 1,61 & 98,0 & 96,0 \\
 \texttt{lshp2233} & 2.233 & 6.552 & 4.333 & 2.207 & Grau & 80 & 51 & 1,57 & 98,2 & 96,4 \\
 \texttt{lshp2614} & 2.614 & 7.683 & 5.085 & 2.586 & Grau & 89 & 55 & 1,62 & 98,2 & 96,6 \\
 \texttt{lshp3025} & 3.025 & 8.904 & 5.897 & 2.995 & Grau & 95 & 100 & 0,95 & 98,4 & 96,8 \\
 \texttt{lshp3466} & 3.466 & 10.215 & 6.769 & 3.434 & Grau & 104 & 107 & 0,97 & 98,5 & 97,0 \\
-\texttt{bcsstk01} & 48 & 176 & 71 & 35 & Harmônica & 29 & 27 & 1,07 & 59,1 & 17,1 \\
+\texttt{bcsstk01} & 48 & 176 & 71 & 35 & Harmônica & 29 & 27 & 1,07 & 59,2 & 17,1 \\
 \texttt{bcsstk02} & 66 & 2.145 & 131 & 65 & Katz & 65 & 65 & 1,00 & 50,4 & 0,0 \\
 \texttt{bcsstk04} & 132 & 1.758 & 109 & 47 & Proximidade & 58 & 54 & 1,07 & 46,8 & $-$23,4 \\
 \texttt{bcsstk05} & 153 & 1.135 & 55 & 28 & Katz & 29 & 24 & 1,21 & 47,3 & $-$3,6 \\
 \texttt{bcsstk06} & 420 & 3.720 & 147 & 47 & Autovetor & 78 & 50 & 1,56 & 46,9 & $-$66,0 \\
 \texttt{bcsstk07} & 420 & 3.720 & 147 & 47 & Proximidade & 78 & 50 & 1,56 & 46,9 & $-$66,0 \\
 \texttt{bcsstk13} & 2.003 & 40.940 & 2.509 & 1.250 & Grau & 561 & 562 & 1,00 & 77,6 & 55,1 \\
-\texttt{orsirr\_1} & 1.030 & 5.828 & 1.185 & 554 & Grau & 205 & 146 & 1,40 & 82,7 & 63,0 \\
-\texttt{orsirr\_2} & 886 & 5.084 & 1.185 & 554 & Katz & 199 & 148 & 1,34 & 83,2 & 64,1 \\
-\texttt{bfwa398} & 398 & 3.280 & 185 & 304 & Grau & 97 & 66 & 1,47 & 47,6 & 68,1 \\
-\texttt{bfwa62} & 62 & 388 & 77 & 49 & Grau & 23 & 19 & 1,21 & 70,1 & 53,1 \\
-\texttt{bfwa782} & 782 & 6.732 & 265 & 594 & Harmônica & 145 & 97 & 1,49 & 45,3 & 75,6 \\
-\texttt{dw1024} & 2.048 & 8.066 & 2.133 & 1.056 & Grau & 117 & 67 & 1,75 & 94,5 & 88,9 \\
-\texttt{dw256A} & 512 & 1.968 & 537 & 272 & Grau & 66 & 41 & 1,61 & 87,7 & 75,7 \\
-\texttt{dw256B} & 512 & 1.988 & 555 & 272 & PageRank & 57 & 35 & 1,63 & 89,7 & 79,0 \\
-\texttt{dw4096} & 8.192 & 33.554 & 9.241 & 4.160 & Harmônica & 244 & 143 & 1,71 & 97,4 & 94,1 \\
+\texttt{orsirr\_1} & 1.030 & 2.914 & 1.185 & 554 & Grau & 205 & 146 & 1,40 & 82,7 & 63,0 \\
+\texttt{orsirr\_2} & 886 & 2.542 & 1.185 & 554 & Katz & 199 & 148 & 1,34 & 83,2 & 64,1 \\
+\texttt{bfwa398} & 398 & 1.658 & 185 & 304 & Grau & 97 & 66 & 1,47 & 47,6 & 68,1 \\
+\texttt{bfwa62} & 62 & 200 & 77 & 49 & Grau & 23 & 19 & 1,21 & 70,1 & 53,1 \\
+\texttt{bfwa782} & 782 & 3.394 & 265 & 594 & Harmônica & 145 & 97 & 1,49 & 45,3 & 75,6 \\
+\texttt{dw1024} & 2.048 & 4.094 & 2.133 & 1.056 & Grau & 117 & 67 & 1,75 & 94,5 & 88,9 \\
+\texttt{dw256A} & 512 & 1.004 & 537 & 272 & Grau & 66 & 41 & 1,61 & 87,7 & 75,7 \\
+\texttt{dw256B} & 512 & 1.024 & 555 & 272 & PageRank & 57 & 35 & 1,63 & 89,7 & 79,0 \\
+\texttt{dw4096} & 8.192 & 17.404 & 9.241 & 4.160 & Harmônica & 244 & 143 & 1,71 & 97,4 & 94,1 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -145,7 +145,7 @@ A versão anterior deste texto derivou desses descritores diretrizes para a esco
 \subsection{Lições da fase exploratória}
 \label{sec:res-licoes}
 
-A fase exploratória deixou três lições que orientaram todo o restante da pesquisa. Primeiro, a métrica precisa ser a mesma nos dois lados da comparação: misturar $2\beta+1$ e $\beta$ produz reduções de 45\% a 98\% sem que o método supere uma referência simples. Segundo, a referência adequada é o RCM recalculado sobre o mesmo grafo, e não a ordenação do arquivo. Terceiro, a centralidade associada à melhor banda não mede o efeito da centralidade; para isso, é preciso comparar políticas com o mesmo orçamento e as mesmas sementes. O Estudo~I verificou se a mesma mistura de métricas ocorria no artigo do Q-MCH.
+Em suma, a fase exploratória deixou três lições que orientaram todo o restante da pesquisa. Em primeiro lugar, a métrica precisa ser a mesma nos dois lados da comparação, pois misturar $2\beta+1$ e $\beta$ produz reduções de 45\% a 98\% sem que o método supere uma referência simples. Em segundo lugar, a referência adequada é o RCM recalculado sobre o mesmo grafo, e não a ordenação do arquivo. Por fim, a centralidade associada à melhor banda não mede o efeito da centralidade; para isso, faz-se necessário comparar políticas com o mesmo orçamento e as mesmas sementes. A partir dessas lições, o Estudo~I verificou se a mesma mistura de métricas ocorria no artigo do Q-MCH.
 
 % =====================================================================
 \section{Estudo I: reprodução e auditoria do Q-MCH}
@@ -312,7 +312,7 @@ Instância & $n$ & $m$ & RCM & Este trabalho & Aleatória & LI & Dif.~RCM (\%) &
 \end{adjustbox}
 \end{table}
 
-O custo, porém, é de outra ordem de grandeza. Na base \textit{newdata}, a execução leva em média 1,4~s (máximo de 11,1~s); no survey, a mediana é de 290~s, e \texttt{lp1}, com 534.388 vértices, levou 3.792~s. O survey menciona 1.500~s como limite adotado na literatura para heurísticas de redução de banda em grafos de 1 a 24 milhões de vértices \citep{gonzaga2025}; \texttt{lp1}, muito menor, superou esse valor em 2,5 vezes. O tempo é dominado pelo cálculo das centralidades, enquanto o RCM leva menos de 1~s mesmo no maior grafo. Como o critério de parada foi o número de construções, e não o tempo, o Estudo~I não permite comparar o método com metaheurísticas como o VNS-band, que são avaliadas com limite de tempo.
+O custo, porém, é de outra ordem de grandeza. Na base \textit{newdata}, a execução leva em média 1,4~s (máximo de 11,1~s); no survey, a mediana é de 290~s, e \texttt{lp1}, com 534.388 vértices, levou 3.792~s. O survey menciona 1.500~s como limite adotado na literatura para heurísticas de redução de banda em grafos de 1 a 24 milhões de vértices \citep{gonzaga2025}; \texttt{lp1}, muito menor, superou esse valor em 2,5 vezes. O tempo é dominado pelo cálculo das centralidades, enquanto o RCM leva no máximo 5,8~s (em \texttt{lp1}) e menos de 0,3~s em todas as instâncias exceto \texttt{lp1} e \texttt{boyd1}. Como o critério de parada foi o número de construções, e não o tempo, o Estudo~I não permite comparar o método com metaheurísticas como o VNS-band, que são avaliadas com limite de tempo.
 
 \subsection{Centralidades, aprendizado e orçamento}
 \label{sec:res-estudo1-centralidades}
@@ -322,7 +322,7 @@ Os registros de cada construção permitiram uma primeira análise do papel das 
 \subsection{Síntese do Estudo~I}
 \label{sec:res-estudo1-sintese}
 
-O Estudo~I respondeu à QP1: os resultados publicados do Q-MCH não se sustentam na mesma métrica, e a comparação favorável ao método decorre da mistura de $\beta$ e $2\beta+1$. A reimplementação, com a construção \textsc{pai}, é competitiva com o RCM (77 vitórias em 104 instâncias), mas o Estudo~I tem quatro limitações que impedem atribuir esse resultado ao aprendizado: uma única execução por instância; nenhuma referência que isole o seletor (a ordem aleatória difere do método na regra de construção e na centralidade ao mesmo tempo); o RCM do SciPy, que é fraco em algumas malhas; e o orçamento definido em construções, e não em tempo. Os Estudos~II a~V foram desenhados para remover essas limitações.
+Dessa forma, o Estudo~I respondeu à QP1: os resultados publicados do Q-MCH não se sustentam na mesma métrica, e a comparação favorável ao método decorre da mistura de $\beta$ e $2\beta+1$. A reimplementação, com a construção \textsc{pai}, mostrou-se competitiva com o RCM (77 vitórias em 104 instâncias); contudo, o Estudo~I possui quatro limitações que impedem atribuir esse resultado ao aprendizado: uma única execução por instância; a ausência de uma referência que isole o seletor (a ordem aleatória difere do método, simultaneamente, na regra de construção e na centralidade); o RCM do SciPy, que é fraco em algumas malhas; e o orçamento definido em construções, e não em tempo. Os Estudos~II a~V foram desenhados justamente para remover essas limitações.
 
 % =====================================================================
 \section{Estudo II: espaços de ação e busca local}
@@ -351,7 +351,7 @@ Vértice inicial & sim & $-$15,3 & 72/6/4 & 5,1 & 11,9 & 2,43 & 51 \\
 \end{adjustbox}
 \end{table}
 
-Dois resultados do Estudo~II têm consequências para os estudos seguintes. Primeiro, quando o agente escolhe a regra de início, a regra proporcional ao inverso da centralidade, que favorece vértices periféricos, está em uso quando a melhor banda aparece em 63 a 64 das 82 instâncias, o que aponta o vértice inicial como fator relevante e motivou a ablação com início pseudoperiférico do Estudo~IV. Segundo, a análise do código mostrou que $\alpha=0$ e $\alpha=1$ produzem a mesma ordem aleatória (Seção~\ref{sec:7}); nos 13 pares de instância e condição de busca local em que os dois valores foram usados, a mediana da razão entre as bandas é 0,970, o que dá uma medida das diferenças que surgem apenas por acaso. Essa equivalência reduz a condição $\alpha$ a quatro ações distintas e deve ser corrigida antes de qualquer conclusão sobre o valor de $\alpha$.
+Dois resultados do Estudo~II têm consequências para os estudos seguintes. O primeiro é que, quando o agente escolhe a regra de início, a regra proporcional ao inverso da centralidade, que favorece vértices periféricos, está em uso no momento em que a melhor banda aparece em 63 a 64 das 82 instâncias; esse resultado aponta o vértice inicial como fator relevante e motivou a ablação com início pseudoperiférico do Estudo~IV. O segundo é que a análise do código mostrou que $\alpha=0$ e $\alpha=1$ produzem a mesma ordem aleatória (Seção~\ref{sec:7}). Nos 13 pares de instância e condição de busca local em que os dois valores foram utilizados, a mediana da razão entre as bandas é 0,970, o que fornece uma medida das diferenças que surgem apenas por acaso. Essa equivalência reduz a condição $\alpha$ a quatro ações distintas e, portanto, deve ser corrigida antes de qualquer conclusão sobre o valor de $\alpha$.
 
 As limitações do Estudo~I permanecem: uma execução por instância e orçamento em construções, embora a busca local mude bastante o custo de cada construção. A condição ``centralidade sem busca local'' repete nominalmente a configuração do Estudo~I, mas foi executada separadamente, e sua mediana ($-12{,}1\%$) difere da do Estudo~I na mesma base ($-7{,}2\%$). A diferença ilustra a variabilidade entre execuções únicas e reforça a necessidade de múltiplas sementes; a causa exata (sementes ou versão do código) precisa ser verificada.
 
@@ -359,7 +359,7 @@ As limitações do Estudo~I permanecem: uma execução por instância e orçamen
 \section{Estudo III: o potencial da seleção}
 \label{sec:res-estudo3}
 
-O Estudo~III mede quanto um seletor perfeito poderia ganhar, executando cada centralidade fixa, a escolha aleatória e o DQN com as mesmas três sementes em cada uma das 82 instâncias. A Figura~\ref{fig:res-oraculo} compara, por instância, o ganho da melhor centralidade fixa escolhida de forma honesta (por validação com as demais sementes) sobre a escolha aleatória com o ruído entre sementes.
+O Estudo~III tem como objetivo medir o quanto um seletor perfeito poderia ganhar. Para isso, cada centralidade fixa, a escolha aleatória e o DQN foram executados com as mesmas três sementes em cada uma das 82 instâncias. A Figura~\ref{fig:res-oraculo} compara, por instância, o ganho da melhor centralidade fixa escolhida de forma honesta (por validação com as demais sementes) sobre a escolha aleatória com o ruído entre sementes.
 
 \begin{figure}[htbp]
 \centering
@@ -374,7 +374,7 @@ O Estudo~III mede quanto um seletor perfeito poderia ganhar, executando cada cen
 
 \paragraph{O DQN não captura o pouco que há.} O DQN vence a escolha aleatória em 32 instâncias, empata em 31 e perde em 19, com diferença mediana nula ($p=0{,}073$), e perde para a melhor fixa honesta em 35 instâncias, contra 19 vitórias. Nos últimos blocos de episódios, ele escolhe uma das melhores centralidades em 52\% das decisões, contra 37\% da escolha aleatória e 41\% esperados ao acaso, considerando os empates; a diferença é pequena e não se traduz em bandas menores. O custo de tempo do DQN é 1,09 vez o de uma centralidade fixa.
 
-O Estudo~III responde parcialmente a H1 e H2: a escolha da centralidade importa em poucas instâncias, e o DQN não supera a escolha aleatória. Com três sementes por instância, porém, o teste tem pouco poder para diferenças da ordem do ruído. O Estudo~IV repetiu a pergunta com 30 sementes, orçamento maior e referências do campo de seleção de algoritmos.
+Com isso, o Estudo~III responde parcialmente a H1 e H2: a escolha da centralidade importa em poucas instâncias, e o DQN não supera a escolha aleatória. Entretanto, com três sementes por instância, o teste tem pouco poder para detectar diferenças da ordem do ruído. Por esse motivo, o Estudo~IV repetiu a pergunta com 30 sementes, orçamento maior e referências do campo de seleção de algoritmos.
 
 % =====================================================================
 \section{Estudo IV: avaliação com orçamento pareado}
@@ -383,7 +383,7 @@ O Estudo~III responde parcialmente a H1 e H2: a escolha da centralidade importa 
 \subsection{Reprodução do manuscrito}
 \label{sec:res-reproducao}
 
-A reprodução integral do protocolo do manuscrito elaborado para o ICITS confirmou os valores publicados (Tabela~\ref{tab:res-icits}): $B_0$ e RCM coincidem nas 13 instâncias, e as médias de DQN, escolha aleatória, SBS e VBS diferem das publicadas em 0,15\% na mediana e em no máximo 0,89\%. Nas três matrizes \texttt{bcsstk} não discriminantes, todos os métodos devolvem $B_0$ em todas as sementes. Nas dez instâncias discriminantes, a diferença entre a maior e a menor das quatro médias vai de 0,2\% (\texttt{bp\_0}) a 4,2\% (\texttt{lshp265}); a maior distância entre o VBS e a escolha aleatória ocorre em \texttt{shl\_0}, em que o VBS (autovetor) fica 2,2\% abaixo.
+A reprodução integral do protocolo do manuscrito preparado para o ICITS'27 confirmou os valores publicados (Tabela~\ref{tab:res-icits}): $B_0$ e RCM coincidem nas 13 instâncias, e as médias de DQN, escolha aleatória, SBS e VBS diferem das publicadas em 0,15\% na mediana e em no máximo 0,89\%. Nas três matrizes \texttt{bcsstk} não discriminantes, todos os métodos devolvem $B_0$ em todas as sementes. Nas dez instâncias discriminantes, a diferença entre a maior e a menor das quatro médias vai de 0,2\% (\texttt{bp\_0}) a 4,2\% (\texttt{lshp265}); a maior distância absoluta entre o VBS e a escolha aleatória ocorre em \texttt{shl\_0}, em que o VBS (autovetor) fica 10,7 unidades (2,2\%) abaixo; em termos relativos, a maior distância ocorre em \texttt{bcsstk01} (0,7 unidade, 2,6\%).
 
 \begin{table}[htbp]
 \centering
@@ -413,7 +413,7 @@ Instância & RCM & DQN & Aleatória & SBS & VBS & Centralidade do VBS & DQN & Al
 \end{adjustbox}
 \end{table}
 
-As afirmações centrais do manuscrito também se reproduziram. O SBS pelo posto médio é Katz (posto médio 2,46, contra 2,50 no manuscrito). No teste de Friedman sobre o DQN, a escolha aleatória e as sete centralidades fixas ($\chi^2_F=46{,}26$, $p=2{,}1\times10^{-7}$; no manuscrito, $\chi^2_F=52{,}21$, $p=1{,}5\times10^{-8}$), Katz (3,31), grau (3,46) e a escolha aleatória (3,62) ficam à frente do DQN (3,92). A fase gulosa melhora o incumbente em apenas 23 de 390 execuções-instância (20 no manuscrito). A única afirmação não confirmada é a de custo de aprendizado: o manuscrito relata acréscimos de 5,4\% e 6,2\% no tempo, e a reprodução mediu $-0{,}3\%$ e $+14{,}2\%$, diferença atribuível à variação dos tempos em máquinas compartilhadas.
+As afirmações centrais do manuscrito também se reproduziram. O SBS pelo posto médio é Katz (posto médio 2,46, contra 2,50 no manuscrito). No teste de Friedman sobre o DQN, a escolha aleatória e as sete centralidades fixas ($\chi^2_F=46{,}26$, $p=2{,}1\times10^{-7}$; no manuscrito, $\chi^2_F=52{,}21$, $p=1{,}5\times10^{-8}$), Katz (3,31), grau (3,46) e a escolha aleatória (3,62) ficam à frente do DQN (3,92). A fase gulosa melhora o incumbente em apenas 23 de 390 execuções-instância (20 no manuscrito). A única afirmação não confirmada é a de custo de aprendizado: o manuscrito relata acréscimos de 5,4\% e 6,2\% no tempo, e a reprodução mediu $-0{,}3\%$ e $+14{,}2\%$, diferença atribuível ao fato de as etapas da reprodução terem sido executadas em momentos diferentes, sob cargas paralelas distintas; com esses dados, a afirmação de custo não é verificável e precisa ser medida em máquina dedicada.
 
 Note-se que, com a construção \textsc{nível}, a banda média do DQN fica de 38\% a 54\% acima do RCM nas malhas e de 17\% a 36\% acima nas famílias BP e SHL, e os demais métodos ficam na mesma faixa. Esse dado, que o manuscrito registra, só foi explicado no Estudo~V (Seção~\ref{sec:res-e1}).
 
@@ -488,7 +488,7 @@ A Figura~\ref{fig:res-escolha} mostra com que frequência cada seletor escolhe, 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figuras/fig_icits_escolha_vbs.png}
-\caption{Estudos IV e V: porcentagem das decisões gulosas em que cada seletor escolhe a centralidade de menor banda média (VBS) da instância, construção \textsc{nível}. A linha vertical marca o acaso com sete ações. Elaborada a partir dos registros de decisão.}
+\caption{Estudos IV e V: porcentagem das decisões gulosas em que cada seletor escolhe a centralidade de menor banda média (VBS) da instância, construção \textsc{nível}. A linha vertical marca o acaso com sete ações; ``Random'' designa a escolha aleatória. Elaborada a partir dos registros de decisão.}
 \label{fig:res-escolha}
 \end{figure}
 
@@ -497,7 +497,7 @@ A métrica GapClosed (Equação~\eqref{eq:gapclosed}) dá a mesma leitura: o DQN
 \subsection{Ablação do vértice inicial}
 \label{sec:res-ablacao}
 
-A ablação fatorial (Tabela~\ref{tab:res-ablacao}) cruza o seletor com a regra de início. O início pseudoperiférico melhora todas as malhas, em 2,2\% a 4,2\%, e piora as demais famílias, em 3,1\% a 8,3\%, sob os dois seletores. Em nenhuma combinação o DQN difere da escolha aleatória ($p_H=1{,}000$ em todas as instâncias), e o TOST confirma a equivalência entre DQN-PP e aleatória-PP em nove das dez instâncias. Nas famílias BP, a variância cresce muito com o início PP (desvio padrão de 23,6 em \texttt{bp\_0}), e os resultados de DQN-PP e aleatória-PP têm correlação de 0,96 entre sementes: como o conjunto de vértices pseudoperiféricos é sorteado uma vez por execução (Seção~\ref{sec:7}), a semente determina o conjunto, e o conjunto determina cerca de 92\% da variância.
+A ablação fatorial (Tabela~\ref{tab:res-ablacao}) cruza o seletor com a regra de início. O início pseudoperiférico melhora todas as malhas, em 2,2\% a 4,2\%, e piora as demais famílias, em 3,1\% a 8,3\%, sob os dois seletores. Com início PP, o DQN não difere da escolha aleatória em nenhuma instância ($p_H=1{,}000$ em todas), e o TOST confirma a equivalência entre DQN-PP e aleatória-PP em nove das dez instâncias. Nas famílias BP, a variância cresce muito com o início PP (desvio padrão de 23,6 em \texttt{bp\_0}), e os resultados de DQN-PP e aleatória-PP têm correlação de 0,96 entre sementes: como o conjunto de vértices pseudoperiféricos é sorteado uma vez por execução (Seção~\ref{sec:7}), a semente determina o conjunto, e o conjunto determina cerca de 92\% da variância.
 
 \begin{table}[htbp]
 \centering
@@ -577,7 +577,7 @@ Com a construção \textsc{pai}, a escolha da centralidade quase deixa de import
 \subsection{E2: recompensa reescalada}
 \label{sec:res-e2}
 
-A extensão E2, que reduz o prêmio do empate para que qualquer melhoria estrita valha o dobro de um empate, não alterou significativamente nenhum seletor: o menor $p_H$ foi 0,486 para o DQN, 0,253 para o UCB1 e 1,000 para o AP na construção \textsc{nível}, e 1,000 para todos na construção \textsc{pai}. A explicação está na frequência dos empates. Na construção \textsc{nível}, eles ocorrem em apenas 0,1\% a 3,2\% das decisões, e a mudança do prêmio quase não altera o sinal; na construção \textsc{pai}, os empates ocorrem em 47\% a 72\% das decisões nas malhas, mas, nesse regime, todas as centralidades são praticamente equivalentes, e não há o que distinguir. A escala do prêmio do empate não é, portanto, o mecanismo da falha do DQN; o mecanismo está na primeira decisão (Seção~\ref{sec:res-mecanismo}).
+A extensão E2, que reduz o prêmio do empate para que qualquer melhoria estrita valha o dobro de um empate, não alterou significativamente nenhum seletor: o menor $p_H$ foi 0,486 para o DQN, 0,253 para o UCB1 e 1,000 para o AP na construção \textsc{nível}, e 1,000 para todos na construção \textsc{pai}. A explicação está na frequência dos empates. Na construção \textsc{nível}, eles ocorrem em apenas 0,1\% a 3,2\% das decisões, e a mudança do prêmio quase não altera o sinal; na construção \textsc{pai}, os empates ocorrem em 47\% a 72\% das decisões nas quatro malhas maiores (12\% e 22\% em \texttt{lshp265} e \texttt{lshp406}), mas, nesse regime, todas as centralidades são praticamente equivalentes, e não há o que distinguir. A escala do prêmio do empate não é, portanto, o mecanismo da falha do DQN; o mecanismo está na primeira decisão (Seção~\ref{sec:res-mecanismo}).
 
 \subsection{E3: \textit{bandits}}
 \label{sec:res-e3}
@@ -609,13 +609,13 @@ AP (E2) & 67,9 & $[48{,}8;\ 86{,}1]$ & $41{,}0$ a $72{,}3$ & 0,83 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figuras/fig_icits_gapclosed_ic.png}
-\caption{Estudos IV e V: GapClosed de cada seletor, com intervalo de confiança de 95\% por \textit{bootstrap} pareado das sementes (construção \textsc{nível}). As linhas tracejadas marcam o SBS (Katz, 0\%) e o VBS (100\%). Elaborada a partir dos resultados dos Estudos IV e V.}
+\caption{Estudos IV e V: GapClosed de cada seletor, com intervalo de confiança de 95\% por \textit{bootstrap} pareado das sementes (construção \textsc{nível}). As linhas tracejadas marcam o SBS (Katz, 0\%) e o VBS (100\%); ``Random'' designa a escolha aleatória. Elaborada a partir dos resultados dos Estudos IV e V.}
 \label{fig:res-gap}
 \end{figure}
 
 Por instância, a vantagem do AP é significativa em poucos casos. Ele supera a escolha aleatória em \texttt{bcsstk01} (20/8/2, $p_H=0{,}002$) e \texttt{shl\_0} (22/0/8, $p_H=0{,}026$) e supera o DQN nas mesmas instâncias (11/18/1, $p_H=0{,}045$; 26/1/3, $p_H<0{,}001$), mas é pior que o VBS em \texttt{lshp265} ($p_H=0{,}006$) e \texttt{lshp406} ($p_H=0{,}026$). O GapClosed agregado, portanto, resulta de vantagens pequenas e consistentes, concentradas nas instâncias de maior distância entre SBS e VBS. Com a construção \textsc{pai}, o AP não difere da escolha aleatória ($p_H=0{,}155$) nem do DQN ($p_H=0{,}081$).
 
-O UCB1 nunca difere da escolha aleatória (menor $p_H$ de 0,328), e os dados mostram por quê. A normalização pelo mínimo e pelo máximo observados fixa o máximo no pico da primeira decisão, cerca de 0,9; depois disso, as recompensas normalizadas ficam em torno de 0,01, enquanto o bônus de exploração, com $c=1$, fica em torno de 0,6. O bônus domina, e o UCB1 explora quase uniformemente: a entropia normalizada das suas ações no treino é 1,000 (0,995 na escolha aleatória, 0,909 no DQN e 0,812 no AP), e sua ação mais usada responde por 15,0\% das decisões, contra 39,9\% no AP. O AP escapa desse problema porque sua atualização depende apenas de qual ação tem a maior estimativa, e não da escala das recompensas. A hipótese H4 se confirma parcialmente: um \textit{bandit} com a mesma recompensa supera o DQN, mas só quando é insensível à escala da recompensa.
+O UCB1 nunca difere da escolha aleatória (menor $p_H$ de 0,328), e os dados mostram por quê. A normalização pelo mínimo e pelo máximo observados fixa o máximo no pico da primeira decisão, que é muito maior que as recompensas seguintes (Seção~\ref{sec:res-mecanismo}); depois disso, as diferenças entre as recompensas normalizadas das ações ficam, segundo a análise dos registros, da ordem de $10^{-2}$, enquanto o bônus de exploração da Equação~\eqref{eq:ucb1}, com $c=1$, é da ordem de 0,5 (por exemplo, $\sqrt{2\ln 300/43}\approx0{,}51$ para escolhas uniformes entre sete braços em 300 decisões). Essas ordens de grandeza são estimativas, e não valores tabulados, mas a consequência é medida diretamente: o bônus domina, e o UCB1 explora quase uniformemente: a entropia normalizada das suas ações no treino é 1,000 (0,995 na escolha aleatória, 0,909 no DQN e 0,812 no AP), e sua ação mais usada responde por 15,0\% das decisões, contra 39,9\% no AP. O AP escapa desse problema porque sua atualização depende apenas de qual ação tem a maior estimativa, e não da escala das recompensas. A hipótese H4 se confirma parcialmente: um \textit{bandit} com a mesma recompensa supera o DQN, mas só quando é insensível à escala da recompensa.
 
 Há, porém, um fator de confusão: os \textit{bandits} recebem a recompensa normalizada, e o DQN, a recompensa original (Seção~\ref{sec:met-baselines}). Para o AP, a normalização deveria importar pouco, pela razão acima; mas a separação entre o efeito do seletor e o da normalização exige uma ablação, executando o DQN com a mesma normalização ou o AP com a recompensa original. Essa ablação é uma das prioridades do plano de trabalho (Capítulo~\ref{ch:conclusao}).
 
@@ -654,7 +654,7 @@ A interpretação proposta, que precisa ser testada experimentalmente, é que a 
 \subsection{Convergência e orçamento}
 \label{sec:res-convergencia}
 
-A Tabela~\ref{tab:res-convergencia} mostra a evolução do excesso médio sobre o VBS ao longo das decisões. Todos os seletores convergem no mesmo ritmo, e o grau fixo fica à frente do DQN e da escolha aleatória em todos os pontos; o AP só o ultrapassa entre as decisões 60 e 300. Até a decisão 60, todos os métodos já obtiveram de 80\% a 83\% do ganho total, e a última melhoria ocorre, na mediana, entre as decisões 108 (Katz fixo) e 142 (UCB1), ou entre 23 e 38 com a construção \textsc{pai}. A maior parte do orçamento de 5.400 construções, portanto, rende pouco, e a qualidade vem principalmente do volume de construções aleatorizadas, e não da seleção.
+A Tabela~\ref{tab:res-convergencia} mostra a evolução do excesso médio sobre o VBS ao longo das decisões. Todos os seletores convergem no mesmo ritmo, e o grau fixo fica à frente do DQN e da escolha aleatória em todos os pontos; o AP só o ultrapassa entre as decisões 60 e 300. Até a decisão 60, todos os métodos já obtiveram cerca de 80\% (de 79,6\% no UCB1 a 83\%) do ganho conseguido após a primeira decisão, e a última melhoria ocorre, na mediana, entre as decisões 108,5 (Katz fixo) e 142 (UCB1), ou entre 23 e 38,5 com a construção \textsc{pai}. A maior parte do orçamento de 5.400 construções, portanto, rende pouco, e a qualidade vem principalmente do volume de construções aleatorizadas, e não da seleção.
 
 \begin{table}[htbp]
 \centering
@@ -683,7 +683,7 @@ Decisão & DQN & Escolha aleatória & AP & Grau \\
 \subsection{Situação das hipóteses}
 \label{sec:res-hipoteses}
 
-A Tabela~\ref{tab:res-hipoteses} resume a situação das hipóteses da Seção~\ref{sec:intro-hipoteses}. A leitura conjunta dos cinco estudos é que a qualidade das soluções é determinada pela regra de construção e pelo volume de construções aleatorizadas, que a escolha da centralidade tem efeito sistemático, mas pequeno e dependente da construção, e que o DQN, nesta formulação, não captura esse efeito por um problema identificável na recompensa e no estado.
+A Tabela~\ref{tab:res-hipoteses} resume a situação das hipóteses da Seção~\ref{sec:intro-hipoteses}. Da leitura conjunta dos cinco estudos, depreende-se que a qualidade das soluções é determinada pela regra de construção e pelo volume de construções aleatorizadas; que a escolha da centralidade tem efeito sistemático, porém pequeno e dependente da construção; e que o DQN, nesta formulação, não captura esse efeito em razão de um problema identificável na recompensa e no estado.
 
 \begin{table}[htbp]
 \centering
@@ -705,11 +705,11 @@ H4 & Parcialmente confirmada & O AP fecha 74,7\% da distância entre SBS e VBS (
 \subsection{Convergências e divergências com a literatura}
 \label{sec:res-literatura}
 
-Os resultados convergem com a tradição do Cuthill--McKee. A regra do pai, que dá aos filhos de vértices com rótulo menor os rótulos seguintes, é exatamente a regra de \citet{cuthill1969}, e o fato de ela, e não a centralidade, fechar a distância para o RCM reforça a leitura clássica de que a qualidade das ordenações por níveis vem da estrutura de níveis e da ordem de numeração dentro deles \citep{george1981}. Convergem também com o relato do survey sobre a MCH, segundo o qual a ordenação por centralidades dentro da construção do VNS-band não superou a ordem aleatória \citep{maues2024,gonzaga2025}: aqui, com a construção \textsc{pai}, a amplitude entre centralidades não passa de 1,7\% nas malhas.
+Os resultados convergem com a tradição do Cuthill--McKee. A regra do pai, que atribui aos filhos de vértices com rótulo menor os rótulos seguintes, é exatamente a regra de \citet{cuthill1969}; o fato de ela, e não a centralidade, fechar a distância para o RCM reforça a leitura clássica de que a qualidade das ordenações por níveis advém da estrutura de níveis e da ordem de numeração dentro deles \citep{george1981}. Os resultados convergem, ainda, com o relato do survey sobre a MCH, segundo o qual a ordenação por centralidades dentro da construção do VNS-band não superou a ordem aleatória \citep{maues2024,gonzaga2025}: no presente trabalho, com a construção \textsc{pai}, a amplitude entre centralidades não ultrapassa 1,7\% nas malhas.
 
-Os resultados divergem do artigo do Q-MCH \citep{carneiro2024} em dois pontos. As reduções relatadas em relação ao Cuthill--McKee decorrem da mistura de métricas, e, na mesma métrica, o Q-MCH publicado é pior que o RCM em 22 de 26 instâncias. E o valor da seleção aprendida não se confirmou: com orçamento pareado e 30 sementes, o DQN é equivalente à escolha aleatória. A divergência com o resultado positivo do artigo é explicada pela métrica e pela ausência, no artigo, de uma referência nula com o mesmo orçamento.
+Por outro lado, os resultados divergem do artigo do Q-MCH \citep{carneiro2024} em dois pontos. O primeiro é que as reduções relatadas em relação ao Cuthill--McKee decorrem da mistura de métricas e, na mesma métrica, o Q-MCH publicado é pior que o RCM em 22 de 26 instâncias. O segundo é que o valor da seleção aprendida não se confirmou: com orçamento pareado e 30 sementes, o DQN é equivalente à escolha aleatória. Essa divergência em relação ao resultado positivo do artigo é explicada pela métrica e pela ausência, no artigo, de uma referência nula com o mesmo orçamento.
 
-Na literatura de seleção de heurísticas, a falha do UCB1 por causa da escala da recompensa é o problema que motivou o uso de crédito baseado em postos na seleção adaptativa de operadores \citep{fialho2010}, e o bom desempenho do AP, cuja regra depende apenas da ordem das estimativas, é coerente com essa literatura \citep{thierens2005}. A fragilidade do GapClosed diante do critério de escolha do SBS não é discutida nos trabalhos de seleção de algoritmos consultados \citep{kerschke2019}, que tratam o SBS como dado; os resultados indicam que a métrica deve ser acompanhada de uma medida independente do SBS, como o excesso sobre o VBS. Por fim, os resultados ilustram, num problema concreto, as recomendações metodológicas da área de aprendizado por reforço: referências fortes, orçamentos iguais, múltiplas sementes e intervalos de confiança \citep{henderson2018,agarwal2021}, além da distinção entre comparar algoritmos e entender por que funcionam \citep{hooker1995}.
+Na literatura de seleção de heurísticas, a falha do UCB1 em razão da escala da recompensa é justamente o problema que motivou o uso de crédito baseado em postos na seleção adaptativa de operadores \citep{fialho2010}, e o bom desempenho do AP, cuja regra depende apenas da ordem das estimativas, é coerente com essa literatura \citep{thierens2005}. Já a fragilidade do GapClosed diante do critério de escolha do SBS não é discutida nos trabalhos de seleção de algoritmos consultados \citep{kerschke2019}, que tratam o SBS como dado; nesse sentido, os resultados indicam que a métrica deve ser acompanhada de uma medida independente do SBS, como o excesso sobre o VBS. Por fim, os resultados ilustram, em um problema concreto, as recomendações metodológicas da área de aprendizado por reforço, a saber, referências fortes, orçamentos iguais, múltiplas sementes e intervalos de confiança \citep{henderson2018,agarwal2021}, além da distinção entre comparar algoritmos e compreender por que eles funcionam \citep{hooker1995}.
 
 \subsection{Ameaças à validade}
 \label{sec:res-ameacas}
@@ -725,4 +725,4 @@ Na literatura de seleção de heurísticas, a falha do UCB1 por causa da escala 
 \subsection{Implicações para a continuidade}
 \label{sec:res-implicacoes}
 
-Os resultados mudam a pergunta da dissertação. A construção \textsc{pai} passa a ser a base, porque, com ela, o método é competitivo com o RCM em poucas decisões. Nessa base, a escolha da centralidade quase não importa nas malhas, e o espaço de decisão precisa ser revisto: o vértice inicial, a fração $\alpha$, o critério de desempate e a busca local mostraram efeitos maiores que a centralidade. A formulação do agente precisa remover a transição dominante e dar ao estado informação sobre a instância e sobre o desempenho recente de cada ação, e o seletor precisa ser comparado com o AP, que é a referência adaptativa mais forte encontrada. A avaliação, por fim, precisa usar limite de tempo, múltiplas sementes e o benchmark de grande porte, com comparação direta com metaheurísticas. Esses pontos estruturam o plano de trabalho do Capítulo~\ref{ch:conclusao}.
+Os resultados obtidos alteram a pergunta da dissertação. A construção \textsc{pai} passa a ser a base, visto que, com ela, o método é competitivo com o RCM em poucas decisões. Nessa base, a escolha da centralidade quase não importa nas malhas e, portanto, o espaço de decisão precisa ser revisto: o vértice inicial, a fração $\alpha$, o critério de desempate e a busca local mostraram efeitos maiores que os da centralidade. Além disso, a formulação do agente precisa remover a transição dominante e fornecer ao estado informação sobre a instância e sobre o desempenho recente de cada ação, e o seletor precisa ser comparado com o AP, a referência adaptativa mais forte encontrada. A avaliação, por fim, precisa adotar limite de tempo, múltiplas sementes e o benchmark de grande porte, com comparação direta com metaheurísticas. Esses pontos estruturam o plano de trabalho apresentado no Capítulo~\ref{ch:conclusao}.
